@@ -1,6 +1,6 @@
 import {useGame,type Outfit} from './store'
 const tracks:Record<Outfit,[string,number]>={
- Normal:['normal',-27.7],Hero:['heroe',-15.3],Pirate:['pirata',-14.6],
+ Normal:['normal',-27.7],Hero:['superheroe',-14.7],Pirate:['pirata',-14.6],
  Skeleton:['esqueleto',-6.9],Alien:['alien',-11.3],Statue:['estatua',-17.7]
 }
 export const level=(key:string,initial:number)=>Math.min(1,Math.max(0,Number(localStorage.getItem('felipe-'+key)??initial)/100||0))

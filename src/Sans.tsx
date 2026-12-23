@@ -41,14 +41,15 @@ export function Sans({motion,driver=false,boat}:{motion?:RefObject<Motion>,drive
     const pet=driver?0:T.MathUtils.clamp(Math.min(age,2.5-age)*3,0,1)
     const moving=Math.min(1,m?.move??0)*(1-sit)*(1-pet)
     step.current+=dt*(6+4*moving)
+    const mustang=driver&&!boat?.current
     const swing=Math.sin(step.current)*moving, crouch=pet*.58+(m?.land??0)*.25
-    root.current!.position.y=.034*Math.abs(swing)-crouch*.18+sit*(driver?.105:.102)
+    root.current!.position.y=.034*Math.abs(swing)-crouch*.18+sit*(mustang?.158:driver?.105:.102)
     rig.neck(-pet*.25+.035*Math.sin(t*2),driver?0:.1*Math.sin(t*.85))
     rig.body(.08*moving+.54*pet+.018*Math.sin(2*t),.06*swing)
     for(const {s,hip,knee,arm,elbow} of rig.limbs){
       const stride=s*swing
-      hip(-sit*1.35-crouch+stride*.52)
-      knee(sit*1.23+crouch*1.8+Math.max(0,stride)*.36)
+      hip(mustang?-1.84:-sit*1.35-crouch+stride*.52)
+      knee(mustang?.96:sit*1.23+crouch*1.8+Math.max(0,stride)*.36)
       arm(-stride*.41-(driver?(boat?.current?1.27:1.04):sit*.56)-pet*.94,0,-s*(1.26+sit*.23)+pet*.18*Math.sin(t*9))
       elbow(-.22-.19*moving,-s*(.14+sit*.36))
     }

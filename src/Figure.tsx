@@ -410,10 +410,10 @@ function BaseFigure({
     const pet=action?Math.min(1,Math.max(0,Math.min(performance.now()-action.start-(action.paused||0),2500-performance.now()+action.start+(action.paused||0))/440)):0
     const wet=blend.current=bones?0:T.MathUtils.damp(blend.current,m?.swim?1:0,8,dt)
     const mix=T.MathUtils.lerp
-    r.rotation.x = mix(m?.pitch??0,1.17-T.MathUtils.clamp((m?.vertical||0)*.115,-.45,.95),wet);
+    r.rotation.x = m?.pitch??0;
     torso.rotation.x = ease(
       torso.rotation.x,
-      fly ? 0 : move * 0.068 + run * 0.12 + land * 0.23 + (id === 7 ? 0.13 : 0),
+      fly ? 0 : (1-wet)*(move * 0.068 + run * 0.12 + land * 0.23 + (id === 7 ? 0.13 : 0)),
     );
     torso.rotation.y =
       Math.sin(phase.current) * gait * 0.15 + 0.034 * Math.sin(t * 0.89);
@@ -542,7 +542,7 @@ function BaseFigure({
             ? 0
             : Math.pow(Math.sin(phase.current), 2) * (0.99 - reach)));
     r.position.y = T.MathUtils.lerp(r.position.y, 0.746, seated);
-    r.position.y=mix(r.position.y,.88+.035*Math.sin(t*4.4),wet)
+    r.position.y=mix(r.position.y,.985+.012*Math.sin(t*4.4),wet)
     r.position.x =
       0.036 * Math.cos(phase.current) * gait + 0.006 * Math.sin(t * 0.9);
   });

@@ -1,4 +1,5 @@
 import {useFootprint} from "./habitat"
+import {ascent,swimPitch} from './swim'
 import {observer} from './Contact'
 import {draw} from "./challenges"
 import {tr,useLanguage} from "./Language"
@@ -1640,7 +1641,7 @@ function Player() {
     const thrust=z>0||stateNow.mapOpen||stateNow.skillsOpen||stateNow.quickCv?0:1
     const scale=1/Math.hypot(1,x)
     if(flying)rig.step.set(x*scale,0,-thrust*Math.cos(elevation)*scale)
-    const speed=flying?(k.run?36:17):(k.run?8.2:4.9)*(p.y<sea?.77:1)
+    const speed=flying?(stateNow.turbo?36:17):(stateNow.turbo?8.2:4.9)*(p.y<sea?.77:1)
     const alpha = 1 - Math.exp(-(flying?9:x || z ? 19 : 26) * dt);
     rig.velocity.x +=
       ((rig.step.x * cs + rig.step.z * sn) * speed - rig.velocity.x) * alpha;
@@ -1648,7 +1649,7 @@ function Player() {
       ((rig.step.z * cs - rig.step.x * sn) * speed - rig.velocity.z) * alpha;
     if(drive){
       const carState=car.current
-      carState.speed=THREE.MathUtils.damp(carState.speed,-z*(k.run?19:11),z?4:8,dt)
+      carState.speed=THREE.MathUtils.damp(carState.speed,-z*(stateNow.turbo?19:11),z?4:8,dt)
       if(x){
         const proposed=carState.yaw-x*dt*1.85*(carState.speed<-.5?-1:1)
         const q=rig.rotation.setFromEuler(rig.turn.set(rig.grade.x,proposed,rig.grade.z,'YXZ'))
@@ -1685,7 +1686,8 @@ function Player() {
     const diving=p.y<sea-1
     const stone=stateNow.outfit==="Statue"
     const walking=walksUnderwater(stateNow.outfit)
-    const swimming=!walking&&!drive&&!suit&&k.jump&&p.y<sea-.91
+    const inStroke=!walking&&!drive&&!flying&&p.y<sea-.72
+    const swimming=inStroke&&!suit&&k.jump&&coast(p.x,p.z).y<sea-.91
     if(!needsAir(stateNow.outfit))breath.current=7
     else if(p.y>=sea-1.5)breath.current=Math.min(7,breath.current+dt*2.7)
     else if(!stateNow.mapOpen&&!stateNow.quickCv&&!stateNow.skillsOpen)breath.current=Math.max(0,breath.current-dt)
@@ -1693,7 +1695,7 @@ function Player() {
     if(air!==stateNow.air)useGame.setState({air})
     const pressed=k.jump&&!jumpHeld.current
     jumpHeld.current=!!k.jump
-    const ground=!stone&&!(walking&&p.y<sea)&&!stateNow.seat&&!drive&&!suit&&!diving&&v.y<=.1&&v.y>-.85&&world.castRay(new rapier.Ray({x:p.x,y:p.y+.22,z:p.z},{x:0,y:-1,z:0}),.295,true,rapier.QueryFilterFlags.ONLY_FIXED)
+    const ground=!swimming&&!stone&&!(walking&&p.y<sea)&&!stateNow.seat&&!drive&&!suit&&!diving&&v.y<=.1&&v.y>-.85&&world.castRay(new rapier.Ray({x:p.x,y:p.y+.22,z:p.z},{x:0,y:-1,z:0}),.295,true,rapier.QueryFilterFlags.ONLY_FIXED)
     if(ground&&!k.jump)armed.current=true
     const jump=ground&&pressed&&armed.current
     if(jump)armed.current=false
@@ -1705,7 +1707,7 @@ function Player() {
     rig.velocity.y = flying
       ? THREE.MathUtils.damp(v.y,speed*thrust*Math.sin(elevation)*scale,10,dt)
       : jump?9.5:drive?Math.max(-18,Math.min(v.y,car.current.speed*Math.sin(rig.grade.x)+.9)-42*dt)
-      : swimming?Math.min(4.5,Math.max(0,v.y)+16*dt): diving&&!walking?Math.max(-3.2,v.y-14*dt):Math.max(-31,v.y-42*dt);
+      : swimming?ascent(p.y,sea-.91,dt): diving&&!walking?Math.max(-3.2,v.y-14*dt):Math.max(-31,v.y-42*dt);
     if(flying){
       // Keep the pivot above the floor as the flight capsule tips forward.
       const floor=coast(p.x,p.z).y
@@ -1719,7 +1721,7 @@ function Player() {
       if(floor)Object.assign(dust,{x:p.x,y:p.y+.24-floor.timeOfImpact,z:p.z,stamp:performance.now(),power:Math.min(1,dust.speed/26)})
       dust.speed=0
     }
-    rig.run = !!k.run;
+    rig.run = !!stateNow.turbo;
     rig.fly = !!flying;
     rig.fall = v.y < -2.4;
     if (rig.fall) wasFalling.current = true;
@@ -1768,11 +1770,12 @@ function Player() {
     // The mesh and capsule share a yaw and a pitch on the same physics tick.
     const delta = Math.atan2(rig.velocity.x, rig.velocity.z) - rig.facing;
     if(flying)rig.facing=yaw+Math.PI
-    else if (x || z)
+    else if (x || z || (inStroke&&Math.hypot(rig.velocity.x,rig.velocity.z)>.13))
       rig.facing +=
         Math.atan2(Math.sin(delta), Math.cos(delta)) * (1 - Math.exp(-15 * dt));
     if(stateNow.outfit==="Statue"&&rig.pitch){rig.pitch=0;rb.collider(0)?.setRotationWrtParent(rig.rotation.identity())}
-    const lean=rig.fly?THREE.MathUtils.clamp(Math.PI/2-elevation,.08,2.77):0;
+    const lean=rig.fly?THREE.MathUtils.clamp(Math.PI/2-elevation,.08,2.77)
+      :inStroke?swimPitch(rig.velocity.y):0;
     const oldPitch = rig.pitch;
     rig.pitch = THREE.MathUtils.damp(oldPitch, lean, 12, dt);
     if (rig.pitch < 0.001) rig.pitch = 0;
@@ -1849,8 +1852,11 @@ function Player() {
     focus.choose(drive||useGame.getState().pet?1e5:p.x,p.y,p.z)
     if(drive&&useGame.getState().prompt!=="EXIT MUSTANG")useGame.setState({prompt:"EXIT MUSTANG"})
     const reset = rig.last < 0;
-    if (reset || state.clock.elapsedTime - rig.last > 0.1) {
-      rig.last = state.clock.elapsedTime;
+    // The render clock restarts when a menu changes the frame loop.
+    // Keep the HUD and interaction feed independent of that clock.
+    const now = performance.now()
+    if (reset || now - rig.last >= 50) {
+      rig.last = now;
       const old = useGame.getState().playerPosition;
       if (
         reset ||
@@ -1864,7 +1870,7 @@ function Player() {
     const speed = Math.hypot(rig.velocity.x, rig.velocity.z),
       moving = speed > 0.13;
     Object.assign(motion.current, {
-      swim:!drive&&!walksUnderwater(useGame.getState().outfit)&&p.y<sea-.8,
+      swim:!drive&&!rig.fly&&!walksUnderwater(useGame.getState().outfit)&&p.y<sea-.72,
       vertical:rb.linvel().y,
       move: Math.min(2, speed / 4.9 + Math.max(0, speed - 4.9) * 0.1),
       fly: rig.fly,
@@ -1892,7 +1898,7 @@ function Player() {
     if(visual.current&&pet){
       const o=visual.current,a=Math.atan2(pet.x-p.x,pet.z-p.z)-o.rotation.y
       o.rotation.y+=Math.atan2(Math.sin(a),Math.cos(a))*(1-Math.exp(-15*dt))
-    }else if (visual.current && rig.fly) visual.current.rotation.y = rig.facing;
+    }else if (visual.current && (rig.fly||rig.pitch>0||motion.current.swim)) visual.current.rotation.y = rig.facing;
     else if (visual.current && moving && !sitting) {
       const a =
         Math.atan2(rig.velocity.x, rig.velocity.z) - visual.current.rotation.y;

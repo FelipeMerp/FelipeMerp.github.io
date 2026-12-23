@@ -14,6 +14,9 @@ export function coast(x: number, z: number) {
   const ripple=.58*sin(.18*x)*cos(.24*z)+.27*sin(.32*x+.14*z)
   let y=T.MathUtils.lerp(slope,-12.6+ripple-3.2*smooth(r,70,102),smooth(r,40,59))
   if(r>45)for(const [cx,cz] of basins)y-=5.1*(1-smooth(hypot(x-cx,z-cz),7,17))
+  // A level footprint plus a soft apron beyond the restaurant's corners.
+  const pad=Math.hypot(x+23,z+80)
+  if(pad<14)y=T.MathUtils.lerp(-19.1,y,smooth(pad,9,14))
   return {
     y,
     sand: smooth(r, dune - 1, dune + 0.5),

@@ -190,3 +190,12 @@ canvas{cursor:grab;touch-action:none}canvas:active{cursor:grabbing}.code-board{w
 .techicon{margin-right:9px;color:#7affdd;font-size:17px}
 .ending .panel{background:#0b222aea}
 .game:has(.ending) .mission,.game:has(.ending) .hud,.game:has(.ending) .controls-hint{visibility:hidden}
+.kit .unknown{color:#a7bac7;background:#0b1c29}
+.kit .unknown th{letter-spacing:.13em}
+.kit .available{cursor:pointer}
+.kit .available:hover,.kit .available:focus-within{background:#173844}
+.kit .dress-btn{background:transparent;padding:6px 0;color:#afffe9;cursor:pointer;font:inherit;border:0;text-align:left}
+.kit .dress-btn:disabled{color:#aabfca;cursor:not-allowed}
+.kit .available .dress-btn{text-decoration:underline;text-underline-offset:4px}
+.dress-note{font:500 14px/1.45 Inter,system-ui;color:#b1e6db}
+.controls-hint .boost-on{color:#69ffd1}

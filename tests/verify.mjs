@@ -3,7 +3,7 @@ import {strict as assert} from 'node:assert'
 import {readFileSync} from 'node:fs'
 import {createRequire} from 'node:module'
 const load=createRequire(import.meta.url)
-const result=await build({stdin:{contents:'export * from "./src/store";export * from "./src/challenges";export * from "./src/Ocean";export * from "./src/coast"',resolveDir:process.cwd()},bundle:true,external:['react','three'],write:false,platform:'node',format:'cjs'})
+const result=await build({stdin:{contents:'export * from "./src/store";export * from "./src/challenges";export * from "./src/Ocean";export * from "./src/coast";export * from "./src/swim"',resolveDir:process.cwd()},bundle:true,external:['react','three'],write:false,platform:'node',format:'cjs'})
 const data=new Map()
 globalThis.localStorage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)}
 globalThis.window={setTimeout:()=>0}
@@ -55,3 +55,23 @@ for(let i=0;i<36;i++){
  assert.ok(coast(p.x,p.z).y>sea)
 }
 console.log('Travel, outfit locks, oxygen, discoveries, saves and 36 shore positions OK')
+const {ascent,swimPitch}=restore()
+for(const hz of [20,30,60,90,120,144]){
+ const dt=1/hz,target=sea-.91
+ let y=-15
+ for(let i=0;i<10*hz;i++){
+   const vy=ascent(y,target,dt)
+   y+=vy*dt
+   assert.ok(vy>=0&&vy<=4.5&&y<=target+.000001)
+ }
+ assert.ok(Math.abs(y-target)<.001)
+ assert.equal(ascent(y,target,dt),0)
+}
+assert.ok(swimPitch(4.5)<swimPitch(0)&&swimPitch(0)<swimPitch(-3))
+for(let i=0;i<72;i++) for(let r=0;r<=9;r++)
+ assert.equal(coast(-23+r*Math.cos(i),-80+r*Math.sin(i)).y,-19.1)
+g.setState({driving:true})
+for(const suit of ['Hero','Statue','Alien','Pirate','Skeleton']){
+ state().dress(suit);assert.equal(state().outfit,'Normal')
+}
+console.log('Swim pitch, six surface rates, level seabed and vehicle outfit restrictions OK')

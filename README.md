@@ -1,4 +1,4 @@
-# Felipe’s Archipelago · v1.0.0-rc.1
+# Felipe’s Archipelago · v1.0.0-rc.2
 
 Usa Node 22.12 o posterior. Extrae el ZIP en una carpeta nueva. Desde la carpeta donde está package.json ejecuta:
 
@@ -15,7 +15,7 @@ Para generar la web estática ejecuta `npm run build` y para probarla localmente
 - `/?cv=1&lang=es` y `/?cv=1&lang=en` cargan el CV sin Three.js ni audio. En móvil y tablet se usa la vista de CV por defecto. La flecha aparece después de desplazarse 260 px.
 - Los PDF de dos páginas están en public. El CV web incluye más formación y los detalles de cada curso.
 - En PC, K abre habilidades, progreso, logros y trajes. M abre el mapa. El minimapa mantiene el norte arriba. El triángulo indica el rumbo, el punto coral indica el vehículo, el turquesa indica el acceso y el dorado indica secretos resueltos.
-- WASD para moverse, R para correr o acelerar, E para interactuar. Espacio salta, asciende al nadar o conmuta el vuelo del héroe. El modo estatua no salta. Arrastra para girar la cámara y usa la rueda para acercarla.
+- WASD para moverse, R para activar o desactivar la carrera o el turbo, E para interactuar. Espacio salta, asciende al nadar o conmuta el vuelo del héroe. El modo estatua no salta. Arrastra para girar la cámara y usa la rueda para acercarla.
 - El progreso global cuenta los logros del catálogo sin duplicar los trajes e islas que también tienen logro. El cierre narrativo se activa al completar el modo docente. Los retos pueden repetirse.
 
 ## Publicación
@@ -27,3 +27,9 @@ Revisa el correo y teléfono incluidos en ambos idiomas antes de publicar. Consu
 ## Pruebas
 
 npm test comprueba el banco de preguntas, el estado de las cinco islas, los bloqueos, trajes, respiración, guardado y la búsqueda de orilla. No simula una partida completa ni mide FPS. Ver QA.md.
+
+## Cambios de la RC.2
+
+Pulsa R una vez para activar el modo rápido y de nuevo para volver a la velocidad normal. En Habilidades → Trajes puedes equipar un traje disponible al pulsar su fila. Para hacerlo desde el coche, primero debes bajarte.
+
+La posición del minimapa se actualiza aunque se reinicie el reloj de renderizado al cerrar un panel. El arrecife y el ambiente submarino siguen la posición física del personaje. La cápsula se inclina con el nado y Espacio mantiene una altura estable al llegar a la superficie. También se han ajustado el apoyo del restaurante, las caricias, las piernas de Sans en el Mustang y la pista musical del héroe.

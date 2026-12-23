@@ -8,3 +8,9 @@ Se probó el arranque en Chromium con WebGL por software. El recorrido automatiz
 - Probar colisiones a pie y conduciendo en pendientes y portales, transformaciones, salidas, ahogamiento, trajes, obstáculos, tentáculos y aparcamiento. Repetir con pestaña inactiva y menús abiertos.
 - Revisar cinemáticas, final, música y transición de pistas en equipos reales. Validar iOS, Android, iPadOS, Safari y Firefox. Comprobar navegación con teclado y lector de pantalla.
 - Medir FPS, memoria, tiempos de descarga y carga en hardware representativo. Revisar la tarjeta social y probar el mapa del sitio en el dominio público.
+
+## Regresión de la RC.2
+
+En Chromium, con instrumentación de prueba, se adelantó el reloj del render antes de abrir y cerrar el mapa. Al mover al jugador al mar se verificó la actualización de la posición, la visibilidad del arrecife, la orientación de la cápsula y la estabilización al mantener Espacio. Se comprobó también la lista con cinco trajes ocultos y la selección tras simular el desbloqueo del alien. Estos ensayos usan coordenadas y estados forzados. No sustituyen a una partida completa.
+
+En npm test se cubren la convergencia a la superficie en seis frecuencias, la altura del terreno en torno al restaurante y el bloqueo de los cambios de traje desde el vehículo.

@@ -34,7 +34,7 @@ Créditos aportados para los modelos. Se ajustaron escala, texturas, geometrías
 - public/music/alien.mp3
 - public/music/esqueleto.mp3
 - public/music/estatua.mp3
-- public/music/heroe.mp3
+- public/music/superheroe.mp3
 - public/music/normal.mp3
 - public/music/pirata.mp3
 - public/mustang.glb

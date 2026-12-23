@@ -1,4 +1,5 @@
 import {Suspense} from 'react'
+import {observer} from './Contact'
 import {CylinderCollider} from '@react-three/rapier'
 import {newSites} from './Ocean'
 import {useFauna} from "./Contact"
@@ -148,7 +149,7 @@ function Landmark({site}:{site:typeof newSites[number]}){
 function DiveSite({site}:{site:typeof newSites[number]}){
  const [loaded,set]=useState(false)
  useFrame(()=>{if(!loaded){
-   const [x,,z]=useGame.getState().playerPosition
+   const {x,z}=observer
    if(Math.hypot(site[1]-x,site[2]-z)<51)set(true)
  }})
  return loaded?<Suspense fallback={null}><Landmark site={site}/></Suspense>:null
@@ -289,8 +290,8 @@ export function Reef({zone,quality,onWhale}:{zone:Zone;quality:string;onWhale:()
  const water=useMemo(()=>new T.Color("#08667b"),[])
  const blend=useRef(0)
  useFrame(({scene,camera},dt)=>{
- const pos=useGame.getState().playerPosition
- const k=blend.current=useGame.getState().cinematic?0:T.MathUtils.damp(blend.current,T.MathUtils.smoothstep(-pos[1],1.2,3.8),8,dt)
+ const pos=observer
+ const k=blend.current=useGame.getState().cinematic||pos.y>=-1.71?0:T.MathUtils.damp(blend.current,T.MathUtils.smoothstep(-pos.y,1.75,3.8),8,dt)
  const cover=shell.current!
  cover.position.copy(camera.position);cover.visible=k>.005
  ;(cover.material as T.MeshBasicMaterial).opacity=k
@@ -302,12 +303,12 @@ export function Reef({zone,quality,onWhale}:{zone:Zone;quality:string;onWhale:()
  fog.far=T.MathUtils.lerp(zone==="bristol"?92:zone==="beginning"?100:135,42,k)
  }
  // Present from startup. Warm GPU buffers on approach, before reaching the water.
- reef.current!.visible=Math.hypot(pos[0],pos[2])>23||k>.005
+ reef.current!.visible=pos.y<-.76||camera.position.y<-.76||Math.hypot(pos.x,pos.z)>23||k>.005
  })
  return <>
  <mesh ref={shell} name="water-fog" visible={false} renderOrder={-2} raycast={()=>null}><sphereGeometry args={[45,28,20]}/><meshBasicMaterial transparent fog={false} color="#08667b" side={T.BackSide} depthWrite={false}/></mesh>
  <hemisphereLight ref={lamp} color="#9bffff" groundColor="#5195ad" intensity={0}/>
- <group ref={reef}>
+ <group name="reef" ref={reef}>
  <Coral low={low}/>
  <Shoal low={low}/><SeaLife low={low}/><Relics/>
  <Sparkles count={low?130:440} size={3} scale={[80,11,45]} position={[0,-6,-54]} color="#d4fff8" speed={.5}/>

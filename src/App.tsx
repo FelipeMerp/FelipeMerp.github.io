@@ -1,4 +1,4 @@
-import {Outfits} from "./Outfits"
+import {Outfits,hints} from "./Outfits"
 import {Competence} from "./Competence"
 import {Awards} from "./Awards"
 import {tr,useLanguage} from "./Language"
@@ -22,20 +22,20 @@ import {
   useRef,
   useState,
 } from "react";
-import {sceneReady,needsAir,statueAward,walksUnderwater,type Outfit} from "./store"
+import {sceneReady,needsAir,hasOutfit,walksUnderwater,type Outfit} from "./store"
 import { Canvas,useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { KeyboardControls } from "@react-three/drei";
 import { Physics } from "@react-three/rapier";
 import { World } from "./World";
-import { useGame, wreckAward } from "./store";
+import { useGame } from "./store";
 import "./styles.css";
 const controls = [
   { name: "forward", keys: ["KeyW", "ArrowUp"] },
   { name: "backward", keys: ["KeyS", "ArrowDown"] },
   { name: "left", keys: ["KeyA", "ArrowLeft"] },
   { name: "right", keys: ["KeyD", "ArrowRight"] },
-  { name: "run", keys: ["KeyR"] },
+
   { name: "jump", keys: ["Space"] },
 ];
 class ErrorBoundary extends Component<
@@ -98,7 +98,7 @@ const branches: [string, string[]][] = [
 ];
 import {useProgress} from '@react-three/drei'
 function Intro({ready}:{ready:number}){
- useLanguage()
+ const english=useLanguage()==='en'
  const start=useGame(s=>s.start),toggleCv=useGame(s=>s.toggleCv)
   return (
     <div className="intro rc-intro">
@@ -128,7 +128,7 @@ function Intro({ready}:{ready:number}){
           </button>
           <button className="secondary" onClick={toggleCv}>{tr("VIEW QUICK CV")}</button>
         </div>
-        <small>{tr("DESKTOP EXPERIENCE · WASD MOVE · R RUN · E INTERACT")}</small>
+        <small>{english?"WASD MOVE · R TOGGLE RUN · E INTERACT":"WASD MOVERSE · R ACTIVAR/DESACTIVAR CARRERA · E INTERACTUAR"}</small>
       </div>
     </div>
   );
@@ -217,7 +217,7 @@ function MapPanel() {
         <button className="close" aria-label={tr("Close")} onClick={close}>
           ×
         </button>
-        <div className="eyebrow">{tr("WORLD MAP / v1.0.0-rc.1 · FAST TRAVEL")}</div>
+        <div className="eyebrow">{tr("WORLD MAP / v1.0.0-rc.2 · FAST TRAVEL")}</div>
         <h2>{tr("Career Island")}</h2>
         <div className="timeline-map">
           {items.map(([z, icon, title, sub, ok], i) => (
@@ -261,9 +261,11 @@ function HUD() {
   useLanguage();
   const driving=useGame(s=>s.driving)
   const submerged=useGame(s=>s.playerPosition[1]<-1.6)
+  const turbo=useGame(s=>s.turbo),es=useLanguage()==='es'
   const scenic = useGame((s) => !!s.seat || s.playerPosition[1] > 20);
   const stone=useGame(s=>s.outfit==="Statue"),walker=useGame(s=>walksUnderwater(s.outfit))
   const flight = useGame((s) => s.wearSuit && s.unlocked.includes("BRISTOL: Telephone box"));
+  const speedLabel=(driving||flight?'Turbo':es?'Correr':'Run')+' · '+(es?(turbo?'SÍ':'NO'):(turbo?'ON':'OFF'))
   const cv = useGame((s) => s.toggleCv),
     map = useGame((s) => s.toggleMap),
     skills = useGame((s) => s.toggleSkills),
@@ -301,6 +303,13 @@ function HUD() {
     const f = (e: KeyboardEvent) => {
       const g=useGame.getState()
       if(g.settings||g.ending||g.quickCv||e.repeat)return
+      if(e.code==='KeyR'&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.defaultPrevented&&
+         !g.challenge&&!g.pet&&!g.seat&&!g.cinematic&&!g.skillsOpen&&!g.mapOpen&&
+         !(e.target as HTMLElement)?.closest?.("select,textarea,input,dialog,[contenteditable=true]")){
+        e.preventDefault()
+        useGame.setState({turbo:!g.turbo})
+        return
+      }
       if(e.code==="Escape"&&!document.querySelector("dialog[open]")){if(g.skillsOpen)skills();if(g.mapOpen)map()}
       if (cinematic || useGame.getState().challenge || document.querySelector("dialog[open]")) return;
       if (e.code === "KeyM") map();
@@ -347,7 +356,7 @@ function HUD() {
     <>
       <header className={"hud " + (!active ? "hud-idle" : "")}>
         <div className="brand">{tr("Felipe's")}<span>{tr(" Archipelago")}</span>
-          <small>{tr("v1.0.0-rc.1")}</small>
+          <small>{tr("v1.0.0-rc.2")}</small>
         </div>
         <div className="hud-actions">
           <button onClick={map}>{tr("MAP [M]")}</button>
@@ -376,9 +385,9 @@ function HUD() {
         </span>
       </div>
       <div className={"controls-hint "+(driving?"driving ":"") + (!active && !driving ? "controls-hidden" : "")}>
-        {driving?<><kbd>{tr("W/S")}</kbd>{tr(" DRIVE / REVERSE ")}<kbd>{tr("A/D")}</kbd>{tr(" STEER ")}<kbd>{tr("R")}</kbd>{tr(" BOOST ")}<kbd>{tr("E")}</kbd>{tr(submerged?" EXIT BOATMOBILE":" EXIT MUSTANG")}</>:<>
+        {driving?<><kbd>{tr("W/S")}</kbd>{tr(" DRIVE / REVERSE ")}<kbd>{tr("A/D")}</kbd>{tr(" STEER ")}<kbd>{tr("R")}</kbd><strong className={turbo?"boost-on":""} aria-live="polite">{speedLabel}</strong><kbd>{tr("E")}</kbd>{tr(submerged?" EXIT BOATMOBILE":" EXIT MUSTANG")}</>:<>
         {!flight&&!stone&&!submerged&&<><kbd>{tr("SPACE")}</kbd>{tr(" JUMP ")}</>}
-        <kbd>{tr("WASD")}</kbd>{tr(" MOVE ")}<kbd>{tr("R")}</kbd>{tr(flight?" RUN / BOOST":" RUN")}{tr(" ")}
+        <kbd>{tr("WASD")}</kbd>{tr(" MOVE ")}<kbd>{tr("R")}</kbd><strong className={turbo?"boost-on":""} aria-live="polite">{speedLabel}</strong>{tr(" ")}
         {submerged && !flight && !walker && <><kbd>{tr("SPACE")}</kbd>{tr(" SURFACE ")}</>}
         {flight && (
           <>
@@ -521,8 +530,8 @@ function Settings() {
           <select value={outfit} aria-disabled={driving} onMouseDown={e=>{if(driving){e.preventDefault();warn(true)}}}
            onKeyDown={e=>{if(driving&&e.key!=="Tab"&&e.key!=="Escape"){e.preventDefault();warn(true)}}}
            onChange={e=>{if(driving)warn(true);else dress(e.target.value as Outfit);e.target.blur()}}>
-          {([["Normal","",""],["Hero","BRISTOL: Telephone box","Try the telephone box in Bristol."],["Pirate",wreckAward,"Search the wreck."],["Skeleton","ARCADE: Lost sailor · Bone pairs","Match the bones."],["Alien","ARCADE: UFO · Signal repair","Repair the signal."],["Statue",statueAward,"Repeat the masks of Thalia."]] as const).map(([name,key,hint])=>{
-            const locked=!!key&&!keys.includes(key)&&!(name==="Skeleton"&&drowned)
+          {(Object.keys(hints) as Outfit[]).map(name=>{
+            const locked=!hasOutfit(name,{unlocked:keys,drowned}),hint=hints[name]
             return <option key={name} value={name} disabled={locked||driving&&name!==outfit}>{locked?"🔒 ????? · "+tr(hint):tr(name)}</option>
           })}</select></label>{driving&&warning&&<p role="alert">{tr("Exit the vehicle before changing outfits.")}</p>}
           <label className="volume">{tr("MASTER AUDIO · ")}{tr(master)}%

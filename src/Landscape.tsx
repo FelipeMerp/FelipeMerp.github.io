@@ -1,3 +1,4 @@
+import {observer} from "./Contact"
 import { finish } from "./Surfaces";
 import * as T from "three";
 import { useFrame } from "@react-three/fiber";
@@ -75,7 +76,7 @@ export function Landscape() {
     }),
     [zone],
   );
-  useFrame(({clock,camera})=>{u.time.value=clock.elapsedTime;u.submerged.value=T.MathUtils.smoothstep(-useGame.getState().playerPosition[1],1.6,3.8)})
+  useFrame(({clock,camera})=>{u.time.value=clock.elapsedTime;u.submerged.value=T.MathUtils.smoothstep(-observer.y,1.75,3.8)})
   return (
     <>
       <RigidBody type="fixed" colliders={false}>

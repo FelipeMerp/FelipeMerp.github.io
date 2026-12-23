@@ -95,6 +95,7 @@ function Friend({index,geo}:{index:number,geo:T.BufferGeometry}){
  const near=useSensor(pos,1.65,()=>{
    const g=useGame.getState()
    if(g.pet||g.driving||g.seat)return
+   evade.current.time=0
    active.current=performance.now()
    useGame.setState({pet:{x:pos[0],z:pos[2],start:active.current},prompt:null})
  },(_,dy)=>Math.abs(dy)<.7)
@@ -105,7 +106,7 @@ function Friend({index,geo}:{index:number,geo:T.BufferGeometry}){
  },[near,label])
  useFrame(({clock},dt)=>{
    const o=node.current!,g=useGame.getState(),pet=g.pet?.start===active.current
-   if(!home.current.length||!outdoors(pos[0],pos[2])){
+   if(!home.current.length||(!pet&&!outdoors(pos[0],pos[2]))){
      home.current=den(ox,oz)
      pos[0]=home.current[0];pos[2]=home.current[1]
      body.current?.setTranslation({x:pos[0],y:coast(pos[0],pos[2]).y+.26,z:pos[2]},true)
@@ -135,12 +136,12 @@ function Friend({index,geo}:{index:number,geo:T.BufferGeometry}){
    if(ev.time>0){
     dx=x+ev.x-pos[0];dz=z+ev.z-pos[2]
    }else if(pet){
-     const ang=Math.atan2(g.pet!.x-px,g.pet!.z-pz)
-     dx=px+.96*sin(ang+.21)-pos[0];dz=pz+.96*cos(ang+.21)-pos[2]
+     // Keep the original paw placement throughout the gesture.
+     dx=g.pet!.x-pos[0];dz=g.pet!.z-pos[2]
    }else if(moving){
      dx=x+.86*sin(phase*PI/3)-pos[0];dz=z+.62*cos(phase*PI/3)-pos[2]
    }
-   const rate=jumping?1-Math.exp(-23*dt):step
+   const rate=jumping?1-Math.exp(-23*dt):Math.min(step,1.3*dt/Math.max(.001,Math.hypot(dx,dz)))
    const n=Math.max(1,Math.ceil(Math.hypot(dx,dz)*rate/.18))
    for(let j=0;j<n;j++){
      const nx=pos[0]+dx*rate/n,nz=pos[2]+dz*rate/n
