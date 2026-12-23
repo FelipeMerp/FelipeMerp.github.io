@@ -81,7 +81,7 @@
   "2023 · International experience": "2023 · Experiencia internacional",
   "THE ACADEMY": "EDUCACIÓN",
   "2024–Today · Developer → Teacher": "2024–Actualidad · De desarrollador a profesor",
-  "WORLD MAP / v1.0 RC · FAST TRAVEL": "MAPA / v1.0 RC · VIAJE RÁPIDO",
+  "WORLD MAP / v0.9.9.9.9.5 RC · FAST TRAVEL": "MAPA / v0.9.9.9.9.5 RC · VIAJE RÁPIDO",
   "Career Island": "Isla profesional",
   "Fast travel": "Viaje rápido",
   "YOU ARE HERE": "ESTÁS AQUÍ",
@@ -647,5 +647,6 @@
   "TOGGLE FLIGHT · AIM WITH CAMERA": "ACTIVAR/DESACTIVAR VUELO · APUNTA CON LA CÁMARA",
   "Out of oxygen. Back on shore with your new Skeleton outfit!": "Te quedaste sin oxígeno. ¡Has vuelto a la orilla con el traje de esqueleto desbloqueado!",
   "Flight and Mustang unlocked! Press SPACE to start or stop flying. Drag to aim and press R to boost. Your car is parked near the start of the road.": "¡Vuelo y Mustang desbloqueados! Pulsa ESPACIO para activar o desactivar el vuelo. Arrastra para apuntar y pulsa R para acelerar. Tu coche está al inicio de la carretera.",
-  "Explore the interactive 3D world on a PC with a keyboard and mouse.": "Explora el mundo 3D interactivo desde un PC con teclado y ratón."
+  "Explore the interactive 3D world on a PC with a keyboard and mouse.": "Explora el mundo 3D interactivo desde un PC con teclado y ratón.",
+  "Models adapted for scale, animation and performance.": "Modelos adaptados en escala, animación y rendimiento."
 }

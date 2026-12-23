@@ -24,7 +24,8 @@ type Persisted = {
   sfx?: number;
 };
 type GameState = {
-  returning:boolean;arrival:number;pet:null|{x:number,z:number,start:number}; driving:boolean; home:number;
+  settings:boolean;ending:boolean;
+  returning:boolean;arrival:number;pet:null|{x:number,z:number,start:number,paused?:number}; driving:boolean; home:number;
   wearSuit:boolean;
   drowned:boolean;firstDrowning:()=>void;outfit:Outfit; dress:(o:Outfit)=>void;
   air:number;
@@ -151,7 +152,7 @@ export const useGame = create<GameState>((set, get) => ({
   prompt: null,
   burst: 0,
   seat: null,
-  started: false,
+  started: false,settings:false,ending:false,
   quickCv: false,
   mapOpen: false,
   skillsOpen: false,

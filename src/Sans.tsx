@@ -37,7 +37,7 @@ export function Sans({motion,driver=false,boat}:{motion?:RefObject<Motion>,drive
   useFrame(({clock},delta)=>{
     const g=useGame.getState(),m=motion?.current,t=clock.elapsedTime,dt=Math.min(.06,delta)
     const sit=seat.current=T.MathUtils.damp(seat.current,driver||g.seat?1:0,16,dt)
-    const age=g.pet?(performance.now()-g.pet.start)/1000:3
+    const age=g.pet?(performance.now()-g.pet.start-(g.pet.paused||0))/1000:3
     const pet=driver?0:T.MathUtils.clamp(Math.min(age,2.5-age)*3,0,1)
     const moving=Math.min(1,m?.move??0)*(1-sit)*(1-pet)
     step.current+=dt*(6+4*moving)

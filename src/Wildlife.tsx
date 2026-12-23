@@ -115,6 +115,8 @@ function Friend({index,geo}:{index:number,geo:T.BufferGeometry}){
    const [px,,pz]=g.playerPosition
    const ev=evade.current
    const distance=Math.hypot(pos[0]-px,pos[2]-pz)
+   o.visible=distance<48
+   if(!o.visible&&!pet&&ev.time<=0)return
    if(g.driving&&distance<5.4&&Math.abs(g.playerPosition[1]-pos[1])<1.6&&ev.time<=0){
     const ang=Math.atan2(pos[0]-px,pos[2]-pz)+(index%2?.86:-.86)
     ev.time=1.38

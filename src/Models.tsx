@@ -6,21 +6,73 @@ import {useMemo} from 'react'
 import * as T from 'three'
 import {useGame} from './store'
 
-export function Tree({x,z,s=1}:{x:number,z:number,s?:number}){
- const sway=useImpact(true)
+import {useFrame} from '@react-three/fiber'
+import {useEffect,useState} from 'react'
+let indices:Promise<Map<number,Uint32Array>>|undefined
+function distantTrees(){
+ return indices??=fetch('/tree-lod.bin').then(async response=>{
+   if(!response.ok)throw Error('Missing tree LOD')
+   const data=new Uint32Array(await response.arrayBuffer()),out=new Map<number,Uint32Array>()
+   for(let p=0;p<data.length;){
+     const key=data[p++],size=data[p++]
+     if(size>data.length-p)throw Error('Invalid tree LOD')
+     out.set(key,data.subarray(p,p+size));p+=size
+   }
+   return out
+ }).catch(()=>new Map<number,Uint32Array>())
+}
+export function Forest({trees}:{trees:number[][]}){
  const {scene}=useGLTF('/stylized_tree.glb')
- const model=useMemo(()=>{
-  const t=scene.clone()
-  t.traverse(o=>{if(o instanceof T.Mesh){o.receiveShadow=true;o.castShadow=true}})
-  return t
- },[scene])
- return <group><group position={[x,0,z]} rotation-y={x*.36}>
- <group ref={sway.model}><primitive object={model} scale={9.8*s} dispose={null}/></group>
- </group><RigidBody position={[x,0,z]} onCollisionEnter={sway.hit} userData={{tree:true}} type="fixed" colliders={false}>
+ const [lod,setLod]=useState<Map<number,Uint32Array>>()
+ useEffect(()=>{let active=true;distantTrees().then(v=>{if(active)setLod(v)});return()=>{active=false}},[])
+ const pool=useMemo(()=>{
+   scene.updateMatrixWorld(true)
+   const batches:{owned:boolean,mesh:T.InstancedMesh,local:T.Matrix4,far:boolean}[]=[]
+   const group=new T.Group()
+   scene.traverse(o=>{
+     if(!(o instanceof T.Mesh))return
+     const short=lod?.get(o.geometry.index?.count)
+     for(const far of [false,true]){
+       const shape=far&&short?new T.BufferGeometry():o.geometry
+       if(far&&short){
+         for(const [key,attr] of Object.entries(o.geometry.attributes))shape.setAttribute(key,attr as T.BufferAttribute)
+         shape.setIndex(new T.BufferAttribute(short,1))
+       }
+       const mesh=new T.InstancedMesh(shape,o.material,trees.length)
+       mesh.count=0;mesh.frustumCulled=false;mesh.castShadow=!far;mesh.receiveShadow=true
+       group.add(mesh);batches.push({owned:shape!==o.geometry,mesh,local:o.matrixWorld.clone(),far})
+     }
+   })
+   const roots=trees.map(([x,z,s])=>{const r=new T.Group();r.position.set(x,0,z);r.rotation.y=x*.36;r.scale.setScalar(9.8*s);r.updateMatrix();return r})
+   const impacts=trees.map(()=>new T.Group())
+   return {impacts,batches,group,roots,combo:new T.Matrix4(),flags:trees.map(()=>-1)}
+ },[scene,trees.length,lod])
+ useEffect(()=>()=>{for(const {mesh,owned} of pool.batches){mesh.dispose();if(owned)mesh.geometry.dispose()}},[pool,lod])
+ useFrame(({camera,clock})=>{
+   for(const {mesh} of pool.batches)mesh.count=0
+   trees.forEach(([x,z,s],i)=>{
+     const dist=Math.hypot(camera.position.x-x,camera.position.z-z,camera.position.y-2)
+     if(dist>100)return
+     const far=dist>(pool.flags[i]===1?17:20);pool.flags[i]=+far
+     const r=pool.roots[i]
+     r.position.set(x,0,z);r.scale.setScalar(9.8*s)
+     r.rotation.set(.005*Math.sin(clock.elapsedTime+x),x*.36,.008*Math.sin(clock.elapsedTime*.85+z))
+     r.rotateX(pool.impacts[i].rotation.x);r.rotateZ(pool.impacts[i].rotation.z);r.scale.y*=pool.impacts[i].scale.y
+     r.updateMatrix()
+     for(const {mesh,local,far:f} of pool.batches)if(f===far)mesh.setMatrixAt(mesh.count++,pool.combo.multiplyMatrices(r.matrix,local))
+   })
+   for(const {mesh} of pool.batches)mesh.instanceMatrix.needsUpdate=true
+ })
+ return <><primitive object={pool.group} dispose={null}/>{trees.map(([x,z,s],i)=><TreeBody key={x+','+z} x={x} z={z} s={s} root={pool.impacts[i]}/>)}</>
+}
+function TreeBody({x,z,s,root}:{x:number,z:number,s:number,root:T.Group}){
+ const sway=useImpact(true)
+ useEffect(()=>{sway.model.current=root;return()=>{sway.model.current=null}},[root])
+ return <RigidBody position={[x,0,z]} onCollisionEnter={sway.hit} userData={{tree:true}} type="fixed" colliders={false}>
  <CylinderCollider args={[1.35*s,.37*s]} position={[0,1.13*s,0]}/>
  <BallCollider args={[1.65*s]} position={[0,3.54*s,0]}/>
  <BallCollider args={[1.13*s]} position={[0,4.35*s,0]}/>
- </RigidBody></group>
+ </RigidBody>
 }
 export function Booth(){
  const {scene}=useGLTF('/london_phone_booth.glb')

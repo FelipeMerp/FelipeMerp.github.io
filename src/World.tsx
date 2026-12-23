@@ -2,7 +2,7 @@ import {useFootprint} from "./habitat"
 import {observer} from './Contact'
 import {draw} from "./challenges"
 import {tr,useLanguage} from "./Language"
-import {Aircraft,Lamp,Tree,Booth} from "./Models"
+import {Aircraft,Lamp,Forest,Booth} from "./Models"
 import {Suspense as Asset} from "react"
 import {Mustang,Earth,parking,CarColliders,attitude} from "./Vehicles"
 import {Wildlife} from "./Wildlife"
@@ -22,6 +22,7 @@ import {
   type Task,
 } from "./challenges";
 import { Gateway } from "./Gateway";
+import {nav} from "./Release"
 function play(task: Task, award: string, review?: () => void) {
   const g = useGame.getState();
   useGame.setState({
@@ -1207,7 +1208,7 @@ function Academy() {
           }
           const burst=Date.now()
           useGame.setState({burst})
-          setTimeout(()=>{if(useGame.getState().burst===burst)useGame.setState({burst:0})},5200)
+          setTimeout(()=>{if(useGame.getState().burst===burst)useGame.setState({burst:0,ending:true,dialogue:null})},5200)
           talk({
             speaker: "SYSTEM",
             lines: [
@@ -1317,7 +1318,7 @@ function Ground() {
         <Hill key={x} x={x} z={z} r={r} />
       ))}
       <Road />
-      {trees
+      <Forest trees={trees
         .filter((a) => {
           if (zone === "developer-city" && a[0] === 15 && a[1] === -3)
             return false;
@@ -1344,9 +1345,7 @@ function Ground() {
             (h) => Math.hypot(a[0] - h[0], a[1] - h[1]) < h[2] * 0.9,
           );
         })
-        .map((a, i) => (
-          <Tree key={a.join(":")} x={a[0]} z={a[1]} s={a[2]} />
-        ))}
+      }/>
       <Sparkles
         userData={{ ignoreCameraCollision: true }}
         count={34}
@@ -1493,7 +1492,7 @@ function Player() {
     const toggle=(e:KeyboardEvent)=>{
       if(e.code!=="Space"||e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented)return
       const g=useGame.getState()
-      if(!g.started||g.zone!==zone||g.cinematic||g.driving||g.seat||g.pet||g.challenge||g.mapOpen||g.skillsOpen||g.quickCv||!g.wearSuit)return
+      if(g.settings||g.ending||!g.started||g.zone!==zone||g.cinematic||g.driving||g.seat||g.pet||g.challenge||g.mapOpen||g.skillsOpen||g.quickCv||!g.wearSuit)return
       if((e.target as HTMLElement)?.closest?.("select,button,input,textarea,dialog,[contenteditable=true]"))return
       e.preventDefault()
       flightSwitch.current=!flightSwitch.current
@@ -1582,7 +1581,7 @@ function Player() {
     }
     const stateNow = useGame.getState();
     if(stateNow.pet){
-      if(performance.now()-stateNow.pet.start>=2500){useGame.setState({pet:null});stateNow.unlock("ANIMAL FRIEND")}
+      if(performance.now()-stateNow.pet.start-(stateNow.pet.paused||0)>=2500){useGame.setState({pet:null});stateNow.unlock("ANIMAL FRIEND")}
       else{rb.setLinvel({x:0,y:0,z:0},true);rig.velocity.set(0,0,0);return}
     }
     if (stateNow.challenge) {
@@ -1944,6 +1943,14 @@ function Player() {
       sight.normalize()
       const wall=world.castShape(target,rig.rotation.identity(),sight,rig.probe,0,length,true,rapier.QueryFilterFlags.ONLY_FIXED,undefined,undefined,undefined,c=>!!(c.parent()?.userData as any)?.building)
       if(wall)state.camera.position.copy(target).addScaledVector(sight,Math.max(.06,wall.time_of_impact-.06))
+    }
+    nav.angle=drive?-car.current.yaw:Math.PI-(visual.current?.rotation.y??rig.facing)
+    nav.carX=park.x;nav.carZ=park.z
+    const elapsed=Date.now()-useGame.getState().burst
+    if(area==="academy"&&elapsed<5200){
+      const f=THREE.MathUtils.smoothstep(elapsed,200,5100)
+      state.camera.position.lerp(rig.step.set(14,32,28),f)
+      target.lerp(rig.step.set(0,2,-9),f)
     }
     state.camera.lookAt(target);
     if ((state.camera as THREE.PerspectiveCamera).isPerspectiveCamera) {

@@ -62,7 +62,7 @@ function makeRegistry() {
       if (
         e.code !== "KeyE" ||
         e.repeat ||
-        g.challenge ||
+        g.challenge || g.settings || g.ending ||
         g.mapOpen ||
         g.quickCv ||
         g.skillsOpen ||

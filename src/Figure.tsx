@@ -6,7 +6,7 @@ import { useGame } from "./store";
 import { head, haircut, pattern } from "./Portrait";
 import * as T from "three";
 import { useFrame } from "@react-three/fiber";
-import { useMemo, useRef, type RefObject } from "react";
+import { useEffect,useMemo, useRef, type RefObject } from "react";
 
 type Ring = [number, number, number, number?];
 function loft(rows: Ring[]) {
@@ -179,7 +179,7 @@ const styles = [
   ["#a97430", "#263743", "#18161c", "#b87959", "#ffe1ae"],
   ["#557563", "#46374b", "#dcd5c9", "#e7ac83", "#ffc9a9"],
 ];
-function paint(id: number) {
+function paint(id: number,blink=false) {
   const c = document.createElement("canvas");
   c.width = 1024;
   c.height = 512;
@@ -216,6 +216,10 @@ function paint(id: number) {
     oval(512 + s * 17, 338, 7, 3, "#79362d9c", s * -0.18);
     oval(x, 287, 26, 2, "#62201b22");
     const eye = [15, 10, 15, 12, 14, 11, 15, 10][id];
+    if(blink){
+      p.beginPath();p.strokeStyle="#4a2824";p.lineWidth=5
+      p.moveTo(x-33,263);p.quadraticCurveTo(x,277,x+33,263);p.stroke()
+    }else{
     oval(x, 263, 36, eye + 3, "#482723");
     oval(x, 267, 34, eye, "#fff1dc");
     oval(
@@ -236,6 +240,7 @@ function paint(id: number) {
     );
     oval(x - s * 3, 266, 9, 10, "#16161a");
     oval(x - 7, 261, 4, 4, "white");
+    }
     p.fillStyle = hair;
     p.beginPath();
     p.moveTo(x - s * 34, 228);
@@ -338,7 +343,10 @@ function BaseFigure({
     stride = useRef(0),
     skull = useMemo(() => head(id), [id]),
     hairMesh = useMemo(() => haircut(id), [id]),
-    face = useMemo(() => paint(id), [id]);
+    face = useMemo(() => paint(id), [id]),
+    eyesClosed=useMemo(()=>paint(id,true),[id]),
+    portrait=useRef<T.MeshStandardMaterial>(null)
+  useEffect(()=>()=>{face.dispose();eyesClosed.dispose();hairMesh.dispose();skull.dispose()},[face,eyesClosed,hairMesh,skull])
   const costume=useGame(s=>id?"Normal":s.outfit)
   const marble=costume==="Statue",bones=costume==="Skeleton",alien=costume==="Alien",special=bones||alien
   const rest=useRef(0)
@@ -382,6 +390,7 @@ function BaseFigure({
       blend.current=0;rest.current=0;stride.current=0
       return
     }
+    if(portrait.current)portrait.current.map=t%(3.9+.17*id)<.14?eyesClosed:face
     const ease = (a: number, b: number) => T.MathUtils.damp(a, b, 15, dt);
     sit.current = ease(sit.current, sitting ? 1 : 0);
     const seated = sit.current;
@@ -398,7 +407,7 @@ function BaseFigure({
     const action=motion?useGame.getState().pet:null
     rest.current=move>.01||m?.swim||seated>.01||fly||fall||action?0:(rest.current+dt)%12
     const stretch=motion&&rest.current>9?Math.sin((rest.current-9)*Math.PI/3)**2:0
-    const pet=action?Math.min(1,Math.max(0,Math.min(performance.now()-action.start,2500-performance.now()+action.start)/440)):0
+    const pet=action?Math.min(1,Math.max(0,Math.min(performance.now()-action.start-(action.paused||0),2500-performance.now()+action.start+(action.paused||0))/440)):0
     const wet=blend.current=bones?0:T.MathUtils.damp(blend.current,m?.swim?1:0,8,dt)
     const mix=T.MathUtils.lerp
     r.rotation.x = mix(m?.pitch??0,1.17-T.MathUtils.clamp((m?.vertical||0)*.115,-.45,.95),wet);
@@ -412,6 +421,7 @@ function BaseFigure({
     head.rotation.x =
       0.021 * Math.sin(t * 1.41) - torso.rotation.x * 0.6 - r.rotation.x * 0.74;
     head.rotation.z = 0.027 * Math.cos(t * 0.79);
+    head.rotation.y=ease(head.rotation.y,(1-walk)*(1-seated)*(fly||fall?0:.1*Math.sin(t*.61+id)),);
     torso.scale.y = 1 + 0.006 * Math.sin(t * 2);
     head.rotation.y = 0.095 * Math.sin(t * 0.85);
     torso.rotation.x=mix(torso.rotation.x,.94,pet)
@@ -483,7 +493,7 @@ function BaseFigure({
         const finger = elbow.children[n];
         finger.rotation.z = ease(
           finger.rotation.z,
-          -s * (fly ? 1.28 : 0.11 + run * 0.85),
+          -s * (fly ? 1.28 : 0.17 + run * 0.82 + (n-3)*.035 + .035*Math.sin(t*1.6+i)),
         );
       }
       const stroke=t*4.4+i*Math.PI
@@ -589,7 +599,7 @@ function BaseFigure({
           </group>:<>
           {pirate&&!driver?<Pirate hat/>:!marble && !id && !suited && <Spectacles />}
           <mesh geometry={skull} castShadow>
-            <meshStandardMaterial map={face} color={marble?"#e1e9e5":"#fff"} roughness={marble?.91:.67}
+            <meshStandardMaterial ref={portrait} map={face} color={marble?"#e1e9e5":"#fff"} roughness={marble?.91:.67}
              onBeforeCompile={shader=>{if(marble)shader.fragmentShader=shader.fragmentShader.replace("#include <map_fragment>",`#include <map_fragment>
              float lum=dot(diffuseColor.rgb,vec3(.3,.59,.11));
              diffuseColor.rgb=vec3(.87,.91,.89)*smoothstep(.0,.32,lum);`)}}
@@ -641,9 +651,9 @@ function BaseFigure({
                 </group>
               )}
               {oval(
-                -s * 0.022,
-                -0.35,
-                0.029,
+                -s * 0.018,
+                -0.348,
+                0.034,
                 0.017,
                 0.045,
                 0.022,

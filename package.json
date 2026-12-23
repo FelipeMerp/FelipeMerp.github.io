@@ -1,10 +1,11 @@
 {
   "name": "felipe-archipelago",
   "private": true,
-  "version": "1.0",
+  "version": "1.0.0-rc.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "test": "node tests/verify.mjs",
     "build": "tsc -b && vite build",
     "preview": "vite preview"
   },

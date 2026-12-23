@@ -102,7 +102,7 @@ export function Landscape() {
                 float line=exp(-6.*abs(ripple));
                 float sand=sin(14.*pt.x+sin(2.4*pt.y)+2.*cos(pt.x*2.));
                 vec3 tint=mix(vec3(.39,.68,.71),vec3(.95,.94,.79),smoothstep(-1.3,1.1,sin(pt.x*.54)+cos(pt.y*.66)));
-                diffuseColor.rgb*=mix(vec3(1.),tint*(1.+.045*sand+.34*line+.12*mottle),smoothstep(1.,6.,-localPos.y));
+                diffuseColor.rgb*=mix(vec3(1.),tint*(1.+.045*sand+.42*line+.12*mottle),smoothstep(1.,6.,-localPos.y));
               }
             `)
           }}
@@ -126,7 +126,7 @@ export function Landscape() {
  float f=pow(1.-abs(normalize(cameraPosition-vec3(q.x,-.76,q.y)).y),3.);
  vec3 col=mix(vec3(.045,.59,.56),vec3(.012,.115,.23),smoothstep(.0,3.8,h+.07*wave));
  col=mix(col,tint,.28*clamp(f,0.,1.)+.14*smoothstep(1.58,2.,wave)*(1.-smoothstep(20.,55.,distance(cameraPosition.xz,q))));
- float foam=(1.-smoothstep(.01,.115,abs(h-.045+.034*wave)))*(.48+.25*sin(q.x*3.+q.y*2.+time));
+ float foam=(1.-smoothstep(.01,.115,abs(h-.058+.042*wave+.022*sin(1.7*time+q.x*.64))))*(.48+.25*sin(q.x*3.+q.y*2.+time));
  float haze=smoothstep(45.,125.,distance(cameraPosition.xz,q));
  vec3 surface=mix(mix(col,vec3(.95),foam)*light,horizon,haze);
  float alpha=clamp(.36+.62*smoothstep(.0,1.6,h)+foam,0.,1.);

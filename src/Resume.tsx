@@ -68,7 +68,7 @@ export function Resume({tab}:{tab:string}){
  if(!entries)return null
  return <><div className={'cv-items '+(tab==='SKILLS'?'tech':'')}>
  {entries.map(row=><button type="button" aria-haspopup="dialog" key={row[0]+row[1]} onClick={()=>choose(row)}>
- <span><b>{tr(row[0])}</b>{tab!=='SKILLS'&&<small>{tr(row[1])}</small>}</span><span aria-hidden>›</span>
+ <span>{tab==='SKILLS'&&<i aria-hidden className={'techicon fa fa-'+(({Java:'coffee',Python:'terminal',Git:'git',Azure:'cloud',JavaScript:'code','HTML/CSS':'html5',MySQL:'database','SQL Server':'database','T-SQL':'database',NUnit:'check-square',xUnit:'check-square',Scrum:'users',Kanban:'columns'} as Record<string,string>)[row[0]]||'code')}/>}<b>{tr(row[0])}</b>{tab!=='SKILLS'&&<small>{tr(row[1])}</small>}</span><span aria-hidden>›</span>
  </button>)}</div>
  {detail&&<dialog className="award-detail cv-detail" ref={modal} aria-labelledby="entry-name" onClose={()=>choose(null)} onClick={e=>{
  const r=e.currentTarget.getBoundingClientRect()

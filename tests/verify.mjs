@@ -1,0 +1,57 @@
+import {build} from 'esbuild'
+import {strict as assert} from 'node:assert'
+import {readFileSync} from 'node:fs'
+import {createRequire} from 'node:module'
+const load=createRequire(import.meta.url)
+const result=await build({stdin:{contents:'export * from "./src/store";export * from "./src/challenges";export * from "./src/Ocean";export * from "./src/coast"',resolveDir:process.cwd()},bundle:true,external:['react','three'],write:false,platform:'node',format:'cjs'})
+const data=new Map()
+globalThis.localStorage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)}
+globalThis.window={setTimeout:()=>0}
+function restore(){
+ const mod={exports:{}}
+ Function('module','require',result.outputFiles[0].text)(mod,load)
+ return mod.exports
+}
+const {useGame:g,offices,labs,bristol,lessons,phone,whaleQuiz,draw,oceanKeys,needsAir,walksUnderwater,nearestShore,coast,sea}=restore()
+const bank=JSON.parse(readFileSync('src/bank.json','utf8'))
+let count=0
+for(const task of [...offices,...Object.values(labs),...bristol,...lessons,phone,whaleQuiz]){
+ const variants=bank[task.title]||[]
+ assert.equal(variants.length,4,task.title)
+ for(const alt of [{},...variants]){
+  const item={...task,...alt}
+  assert.ok(item.question&&item.answer)
+  if(item.options){assert.equal(item.options.length,4);assert.equal(item.options.filter(v=>v===item.answer).length,1,item.title)}
+  count++
+ }
+ for(let i=0;i<15;i++)assert.ok(draw(task).answer)
+}
+console.log(count,'question variants')
+const state=g.getState,win=k=>state().unlock(k),travel=z=>state().travelTo(z)
+travel('academy');assert.equal(state().zone,'beginning')
+win('FIRST SPARK');win('FIRST SPARK');assert.equal(state().unlocked.length,1)
+travel('university');assert.equal(state().zone,'university')
+travel('developer-city');assert.equal(state().zone,'university')
+Object.keys(labs).forEach(k=>win('SKILL: '+k))
+win('HELLO, ENGINEER');travel('developer-city');assert.equal(state().zone,'developer-city')
+for(const company of offices){travel('bristol');assert.equal(state().zone,'developer-city');win('CAREER: '+company.title)}
+travel('bristol');assert.equal(state().zone,'bristol')
+win('BRISTOL: Telephone box');assert.equal(state().outfit,'Hero')
+g.setState({driving:true});state().dress('Normal');assert.equal(state().outfit,'Hero')
+g.setState({driving:false})
+travel('academy');assert.equal(state().zone,'bristol')
+win('ENGLISH MODE ACTIVATED');travel('academy');assert.equal(state().zone,'academy')
+oceanKeys.forEach(win)
+assert.ok(state().unlocked.includes('OCEAN EXPLORER'))
+for(let skin of ['Hero','Statue','Alien','Pirate','Skeleton','Normal']){
+ state().dress(skin);assert.equal(state().outfit,skin)
+ assert.equal(needsAir(skin),['Normal','Pirate'].includes(skin))
+ assert.equal(walksUnderwater(skin),['Statue','Skeleton'].includes(skin))
+}
+assert.deepEqual(restore().useGame.getState().unlocked,state().unlocked)
+for(let z of ['bristol','developer-city','university','beginning']){travel(z);assert.equal(state().zone,z);assert.ok(state().returning)}
+for(let i=0;i<36;i++){
+ const p=nearestShore(82*Math.sin(i),82*Math.cos(i),()=>true)
+ assert.ok(coast(p.x,p.z).y>sea)
+}
+console.log('Travel, outfit locks, oxygen, discoveries, saves and 36 shore positions OK')

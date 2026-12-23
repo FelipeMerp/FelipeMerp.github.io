@@ -1,10 +1,13 @@
 import { useGame } from "./store";
 import * as T from "three";
+import {useFrame} from "@react-three/fiber"
 import { useMemo } from "react";
 import { coast } from "./coast";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 // Static, batched vegetation: no per-blade components, shadows or physics.
 export function Garden({ quality }: { quality: string }) {
+  const wind=useMemo(()=>({value:0}),[])
+  useFrame(({clock})=>{wind.value=clock.elapsedTime})
   const zone = useGame((s) =>
     s.zone === "developer-city" ? "developer-city" : "other",
   );
@@ -90,6 +93,8 @@ export function Garden({ quality }: { quality: string }) {
         vertexColors
         side={T.DoubleSide}
         onBeforeCompile={(shader) => {
+          shader.uniforms.uWind=wind
+          shader.vertexShader='uniform float uWind;\n'+shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.x += .026*smoothstep(.03,.20,position.y)*sin(1.7*uWind+position.x*.8+position.z*.4);')
           shader.vertexShader = shader.vertexShader.replace(
             "#include <defaultnormal_vertex>",
             "#include <defaultnormal_vertex>\n#ifdef FLIP_SIDED\ntransformedNormal *= -1.;\n#endif",

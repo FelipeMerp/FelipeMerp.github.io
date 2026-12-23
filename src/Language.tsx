@@ -2,7 +2,7 @@ import {create} from 'zustand'
 import {dives} from './Ocean'
 import words from './es.json'
 type Locale='es'|'en'
-const initial:Locale=localStorage.getItem('islands-locale')==='es'?'es':'en'
+const initial:Locale=(new URLSearchParams(location.search).get('lang')||localStorage.getItem('islands-locale'))==='es'?'es':'en'
 const lang=create<{locale:Locale}>(()=>({locale:initial}))
 export function useLanguage(){return lang(s=>s.locale)}
 function apply(locale:Locale){
@@ -33,7 +33,7 @@ const dict:Record<string,string>={...words,...Object.fromEntries(dives.flatMap((
  "TEACHING":"DOCENCIA","Flights":"Vuelos","Ready":"Listo","W":"O"
 }
 for(const [key,value] of Object.entries(dict))if(!dict[key.toUpperCase()])dict[key.toUpperCase()]=value.toUpperCase()
-const prefixes:Record<string,string>={"TALK · ":"HABLAR · ","EXPLORE ":"EXPLORAR ","START · ":"INICIAR · ","OK · ":"✓ ","✓ ":"✓ ","CAREER: ":"TRAYECTORIA: ","TEACHING: ":"DOCENCIA: ","BRISTOL: ":"BRISTOL: ","SKILL: ":"HABILIDAD: ","SKILL TREE / ":"HABILIDADES / ","ARCADE: ":"JUEGOS: ","Tile ":"Casilla ","Socket ":"Toma ","Plug ":"Clavija ","LOADING WORLD ":"CARGANDO MUNDO ","Preparing portfolio ":"Preparando portfolio ","YOUR TURN ":"TU TURNO "}
+const prefixes:Record<string,string>={"TALK · ":"HABLAR · ","EXPLORE ":"EXPLORAR ","START · ":"INICIAR · ","OK · ":"OK · ","✓ ":"✓ ","CAREER: ":"TRAYECTORIA: ","TEACHING: ":"DOCENCIA: ","BRISTOL: ":"BRISTOL: ","SKILL: ":"HABILIDAD: ","SKILL TREE / ":"HABILIDADES / ","ARCADE: ":"JUEGOS: ","Tile ":"Casilla ","Socket ":"Toma ","Plug ":"Clavija ","LOADING WORLD ":"CARGANDO MUNDO ","Preparing portfolio ":"Preparando portfolio ","YOUR TURN ":"TU TURNO "}
 function translate(k:string):string{
  if(Object.hasOwn(dict,k))return dict[k]
  for(const [a,b] of Object.entries(prefixes))if(k.startsWith(a))return b+translate(k.slice(a.length))

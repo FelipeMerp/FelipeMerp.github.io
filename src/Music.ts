@@ -1,68 +1,50 @@
-import {useGame,type Outfit} from "./store"
-
-// Measured integrated loudness in LUFS. Keep the original media unchanged.
+import {useGame,type Outfit} from './store'
 const tracks:Record<Outfit,[string,number]>={
-  Normal:["normal",-27.7],
-  Hero:["heroe",-15.3],
-  Pirate:["pirata",-14.6],
-  Skeleton:["esqueleto",-6.9],
-  Alien:["alien",-11.3],
-  Statue:["estatua",-17.7],
+ Normal:['normal',-27.7],Hero:['heroe',-15.3],Pirate:['pirata',-14.6],
+ Skeleton:['esqueleto',-6.9],Alien:['alien',-11.3],Statue:['estatua',-17.7]
 }
-
+export const level=(key:string,initial:number)=>Math.min(1,Math.max(0,Number(localStorage.getItem('felipe-'+key)??initial)/100||0))
+const bus=()=>localStorage.getItem('felipe-sound')==='off'?0:level('master',70)
+export const effects=()=>bus()*level('effects',100)*.055/.7
 export function desktopMusic(){
-  let audio:HTMLAudioElement|undefined
-  let current:Outfit|undefined
-  let master=Number(localStorage.getItem("felipe-master")??70)
-  let blocked=false
-  function volume(){
-    if(!audio||!current)return
-    const target=current==="Normal"?-35:-24
-    const level=Number.isFinite(master)?Math.min(100,Math.max(0,master)):70
-    audio.volume=localStorage.getItem("felipe-sound")==="off"?0:level/100*10**((target-tracks[current][1])/20)
+ const players=new Map<Outfit,{audio:HTMLAudioElement,weight:number}>()
+ let current:Outfit|undefined,frame=0,last=0
+ function volume(){
+  const gain=bus()*level('music',100)
+  players.forEach(({audio,weight},id)=>audio.volume=weight*gain*10**(((id==='Normal'?-35:-24)-tracks[id][1])/20))
+ }
+ function tick(t:number){
+  const step=Math.min(1,(t-last)/850);last=t
+  let pending=false
+  players.forEach((v,id)=>{
+    v.weight=Math.max(0,Math.min(1,v.weight+(id===current?step:-step)))
+    if(!v.weight&&id!==current){v.audio.pause();players.delete(id)}
+    else if(v.weight!==1||id!==current)pending=true
+  })
+  volume()
+  frame=pending?requestAnimationFrame(tick):0
+ }
+ function play(){
+  if(!current||document.hidden)return
+  const p=players.get(current)
+  if(p?.audio.paused)p.audio.play().catch(()=>{})
+ }
+ function sync(){
+  const g=useGame.getState(),next=g.started?g.outfit:undefined
+  if(current===next)return
+  current=next
+  if(next&&!players.has(next)){
+   const audio=new Audio('/music/'+tracks[next][0]+'.mp3')
+   audio.loop=true;audio.volume=0;players.set(next,{audio,weight:0})
   }
-  function play(){
-    blocked=false
-    const requested=current
-    audio?.play().catch(error=>{
-      if(current===requested&&error.name==="NotAllowedError")blocked=true
-    })
-  }
-  function retry(){if(blocked&&current)play()}
-  function stop(){
-    current=undefined
-    blocked=false
-    if(!audio)return
-    audio.pause()
-    audio.removeAttribute("src")
-    audio.load()
-    audio=undefined
-  }
-  function sync(){
-    const {started,outfit}=useGame.getState()
-    if(!started){if(audio)stop();return}
-    if(current===outfit)return
-    // Reuse a single player, including after automatic outfit unlocks.
-    audio??=new Audio()
-    audio.pause()
-    current=outfit
-    audio.loop=true
-    volume()
-    audio.src="/music/"+tracks[outfit][0]+".mp3"
-    play()
-  }
-  function change(e:Event){master=(e as CustomEvent<number>).detail;volume()}
-  // Zustand notifications run inside the user's original Explore click.
-  const unsubscribe=useGame.subscribe(sync)
-  window.addEventListener("felipe-audio-change",change)
-  window.addEventListener("pointerdown",retry)
-  window.addEventListener("keydown",retry)
-  sync()
-  return ()=>{
-    unsubscribe()
-    window.removeEventListener("felipe-audio-change",change)
-    window.removeEventListener("pointerdown",retry)
-    window.removeEventListener("keydown",retry)
-    stop()
-  }
+  play()
+  if(!frame){last=performance.now();frame=requestAnimationFrame(tick)}
+ }
+ function visible(){if(document.hidden)players.forEach(v=>v.audio.pause());else play()}
+ const off=useGame.subscribe(sync)
+ addEventListener('felipe-audio-change',volume);addEventListener('pointerdown',play);addEventListener('keydown',play)
+ document.addEventListener('visibilitychange',visible);sync()
+ return ()=>{off();cancelAnimationFrame(frame);players.forEach(v=>v.audio.pause())
+ removeEventListener('felipe-audio-change',volume);removeEventListener('pointerdown',play);removeEventListener('keydown',play)
+ document.removeEventListener('visibilitychange',visible)}
 }

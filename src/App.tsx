@@ -54,8 +54,9 @@ class ErrorBoundary extends Component<
         </h1>
         <b>{tr("The 3D experience couldn't start.")}</b>
         <p>{tr("Your professional profile is still available. You can retry the renderer or reload the portfolio.")}</p>
+        <a href="?cv=1" className="cv-safe">{tr("VIEW QUICK CV")}</a>
         <button onClick={() => location.reload()}>{tr("RETRY 3D WORLD")}</button>
-        <small>{tr(this.state.error)}</small>
+        
       </div>
     ) : (
       this.props.children
@@ -108,7 +109,7 @@ function Intro({ready}:{ready:number}){
         </h1>
         <p className="tagline">{tr("BUILD. LEARN. TEACH.")}</p>
         <div
-          className="boot-progress"
+          className="boot-progress" role="progressbar" aria-valuenow={ready} aria-valuemin={0} aria-valuemax={100}
           aria-label={tr(`Preparing portfolio ${ready}%`)}
         >
           <i style={{ width: `${ready}%` }} />
@@ -132,123 +133,7 @@ function Intro({ready}:{ready:number}){
     </div>
   );
 }
-import {Resume} from './Resume'
-function QuickCV({mobile=false}:{mobile?:boolean}={}) {
-  useLanguage();
-  const close = useGame((s) => s.toggleCv);
-  const [tab, setTab] = useState("PROFILE");
-  const tabs = [
-    "PROFILE",
-    "EXPERIENCE",
-    "TEACHING",
-    "EDUCATION",
-    "SKILLS",
-    "LANGUAGES",
-    "COURSES","VOLUNTEERING","CONTACT",
-  ];
-  return (
-    <div className={mobile?"phone-cv":"overlay"} onClick={e=>{if(!mobile&&e.target===e.currentTarget)close()}}>
-      <section
-        className="panel cv-panel rc-cv"
-        role={mobile?"main":"dialog"}
-        aria-modal={mobile?undefined:true}
-        aria-label={tr("Quick CV")}
-      >
-        {mobile?<Language/>:<button className="close" onClick={close} aria-label={tr("Close CV")}>
-          ×
-        </button>}
-        <div className="eyebrow">{tr(mobile?"MOBILE PORTFOLIO":"RECRUITER MODE · QUICK CV")}</div>
-        <h2>{tr("Felipe Mérida Palacios")}</h2>
-        <p className="lead">{tr("Software Developer → Computer Science Teacher · Andalusia, Spain")}</p>
-        {mobile&&<aside className="desktop-note">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
-            <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M8 21h8M2 13h20"/>
-          </svg>
-          <span>{tr("Explore the interactive 3D world on a PC with a keyboard and mouse.")}</span>
-        </aside>}
-        <nav className="cv-tabs" aria-label={tr("CV sections")}>
-          {tabs.map((x) => (
-            <button
-              key={x}
-              className={tab === x ? "active" : ""}
-              onClick={() => {setTab(x);if(mobile)document.getElementById("cv-"+x)?.scrollIntoView({block:"start"})}}
-            >
-              {tr(x)}
-            </button>
-          ))}
-        </nav>
-        {(mobile||tab === "PROFILE") && (
-          <div id="cv-PROFILE" className="cv-story">
-            <h3>{tr("BUILD. LEARN. TEACH.")}</h3>
-            <p>{tr("I combine professional software engineering experience with vocational computer science teaching. My journey moves from electrical systems to Computer Engineering, production software, international English experience in Bristol and the classroom.")}</p>
-            <div className="story-route">{tr("⚡ Electricity ")}<i>→</i>{tr(" 🎓 Engineering ")}<i>→</i>{tr(" 💻 Software")}{tr(" ")}
-              <i>→</i>{tr(" 🇬🇧 Bristol ")}<i>→</i>{tr(" 👨‍🏫 Teaching")}</div>
-          </div>
-        )}
-        {tabs.slice(1,-1).filter(t=>mobile||t===tab).map(t=><section className="cv-section" key={t} id={"cv-"+t}>
-          {mobile&&<h3>{tr(t)}</h3>}
-          <Resume tab={t}/>
-        </section>)}
-        {(mobile||tab === "CONTACT") && (
-          <div id="cv-CONTACT" className="cv-story">
-            <h3>{tr("LET'S CONNECT")}</h3>
-            <p>{tr("Open to software engineering, computer science education and technology opportunities.")}</p>
-            <div className="contact-grid">
-              <a
-                className="contact-card"
-                href="https://www.linkedin.com/in/felipe-m%C3%A9rida-palacios-33298b216/"
-                target="_blank"
-                rel="noreferrer"
-                aria-label={tr("Felipe Mérida Palacios on LinkedIn")}
-              >
-                <span className="contact-logo linkedin-logo">
-                  <i className="fa fa-linkedin" aria-hidden="true" />
-                </span>
-                <span>
-                  <b>{tr("LinkedIn")}</b>
-                  <small>{tr("Felipe Mérida Palacios")}</small>
-                </span>
-              </a>
-              <a
-                className="contact-card"
-                href="https://github.com/FelipeMerp"
-                target="_blank"
-                rel="noreferrer"
-                aria-label={tr("FelipeMerp on GitHub")}
-              >
-                <span className="contact-logo github-logo">
-                  <i className="fa fa-github" aria-hidden="true" />
-                </span>
-                <span>
-                  <b>{tr("GitHub")}</b>
-                  <small>{tr("@FelipeMerp")}</small>
-                </span>
-              </a>
-              <a className="contact-card" href="mailto:felipemerp97@gmail.com">
-                <span className="contact-logo">
-                  <i className="fa fa-envelope" aria-hidden="true" />
-                </span>
-                <span>
-                  <b>{tr("Email")}</b>
-                  <small>{tr("felipemerp97@gmail.com")}</small>
-                </span>
-              </a>
-              <a className="contact-card" href="tel:+34668560028">
-                <span className="contact-logo">
-                  <i className="fa fa-phone" aria-hidden="true" />
-                </span>
-                <span>
-                  <b>{tr("Phone")}</b>
-                  <small>+34 668 560 028</small>
-                </span>
-              </a>
-            </div>
-          </div>
-        )}
-      </section>
-    </div>
-  );
-}
+import {QuickCV} from "./CV"
 function Skills() {
   const es=useLanguage()==="es";
   const [info,detail]=useState("")
@@ -258,10 +143,11 @@ function Skills() {
   return (
     <div className="overlay" onClick={e=>{if(e.target===e.currentTarget)close()}}>
       <section className="panel skill-panel" role="dialog" aria-modal="true">
-        <button className="close" onClick={close}>
+        <button className="close" aria-label={tr("Close")} onClick={close}>
           ×
         </button>
         <div className="eyebrow">{tr("INTERACTIVE SKILL TREE")}</div>
+        <Progress total={branches.flatMap(b=>b[1]).length} skills={branches.reduce((n,[name,items])=>n+items.filter((x,i)=>i<2||(name==="SOFTWARE"?unlocked.includes(x):unlocked.some(a=>a.includes(name)))).length,0)}/>
         <div className="skill-tabs"><button aria-pressed={!list} onClick={()=>setList(0)}>{tr("SKILLS")}</button><button aria-pressed={list===1} onClick={()=>setList(1)}>{tr("ACHIEVEMENTS")} · {unlocked.length}</button><button aria-pressed={list===2} onClick={()=>setList(2)}>{es?"TRAJES":"OUTFITS"}</button></div>
         {list===2?<Outfits/>:list?<Awards earned={unlocked}/>:<>
         <h2>{tr("Felipe's Skill Matrix")}</h2>
@@ -328,10 +214,10 @@ function MapPanel() {
   return (
     <div className="overlay" onClick={e=>{if(e.target===e.currentTarget)close()}}>
       <section className="panel map-panel">
-        <button className="close" onClick={close}>
+        <button className="close" aria-label={tr("Close")} onClick={close}>
           ×
         </button>
-        <div className="eyebrow">{tr("WORLD MAP / v1.0 RC · FAST TRAVEL")}</div>
+        <div className="eyebrow">{tr("WORLD MAP / v1.0.0-rc.1 · FAST TRAVEL")}</div>
         <h2>{tr("Career Island")}</h2>
         <div className="timeline-map">
           {items.map(([z, icon, title, sub, ok], i) => (
@@ -413,6 +299,9 @@ function HUD() {
     }
     window.addEventListener("pointerdown",clear,true)
     const f = (e: KeyboardEvent) => {
+      const g=useGame.getState()
+      if(g.settings||g.ending||g.quickCv||e.repeat)return
+      if(e.code==="Escape"&&!document.querySelector("dialog[open]")){if(g.skillsOpen)skills();if(g.mapOpen)map()}
       if (cinematic || useGame.getState().challenge || document.querySelector("dialog[open]")) return;
       if (e.code === "KeyM") map();
       if (e.code === "KeyK") skills();
@@ -424,16 +313,14 @@ function HUD() {
   useEffect(() => {
     if (!dialogue) return;
     setLeft(5);
-    const started = Date.now(),
-      tick = setInterval(
-        () => setLeft(Math.max(0, 5 - (Date.now() - started) / 1000)),
-        100,
-      ),
-      bye = setTimeout(() => setDialogue(null), 5000);
-    return () => {
-      clearInterval(tick);
-      clearTimeout(bye);
-    };
+    let last=performance.now(),remaining=5
+    const ticker=window.setInterval(()=>{
+      const now=performance.now(),g=useGame.getState()
+      if(!document.hidden&&!g.settings&&!g.mapOpen&&!g.quickCv&&!g.skillsOpen&&!g.challenge)remaining-=(now-last)/1000
+      last=now;setLeft(Math.max(0,remaining))
+      if(remaining<=0)setDialogue(null)
+    },100)
+    return ()=>clearInterval(ticker)
   }, [dialogue, setDialogue]);
   const awards = useGame((s) => s.unlocked);
   const progress = (prefix: string) =>
@@ -460,7 +347,7 @@ function HUD() {
     <>
       <header className={"hud " + (!active ? "hud-idle" : "")}>
         <div className="brand">{tr("Felipe's")}<span>{tr(" Archipelago")}</span>
-          <small>{tr("v1.0 RC")}</small>
+          <small>{tr("v1.0.0-rc.1")}</small>
         </div>
         <div className="hud-actions">
           <button onClick={map}>{tr("MAP [M]")}</button>
@@ -544,16 +431,16 @@ function Soundscape() {
       gain.gain.exponentialRampToValueAtTime(.001,now+.47)
       osc.connect(gain);gain.connect(nodes[0]);osc.start();osc.stop(now+.5)
     }
-    const setVolume=(e:Event)=>{const bus=refs.current.nodes[0] as GainNode|undefined;if(bus)bus.gain.value=.055*(e as CustomEvent<number>).detail/70}
+    const setVolume=(e:Event)=>{const bus=refs.current.nodes[0] as GainNode|undefined;if(bus)bus.gain.value=effects()}
     addEventListener("felipe-audio-change",setVolume)
     addEventListener("reef-note",playNote)
     const start = () => {
-      if (localStorage.getItem("felipe-sound") === "off" || refs.current.ctx)
+      if (refs.current.ctx)
         return;
       const ctx = new AudioContext(),
         master = ctx.createGain();
       master.gain.value =
-        0.055 * (+(localStorage.getItem("felipe-master") || 70) / 70);
+        effects();
       master.connect(ctx.destination);
       refs.current = { ctx, nodes: [master] };
     };
@@ -595,7 +482,8 @@ function Settings() {
  const [warning,warn]=useState(false)
  useEffect(()=>warn(false),[driving])
  const keys=useGame(s=>s.unlocked), outfit=useGame(s=>s.outfit),dress=useGame(s=>s.dress)
-  const [open, setOpen] = useState(false),
+  const open=useGame(g=>g.settings),setOpen=(settings:boolean)=>useGame.setState({settings}),
+
     [master, setMaster] = useState(
       () => +(localStorage.getItem("felipe-master") || 70),
     );
@@ -605,7 +493,9 @@ function Settings() {
       if(e.target instanceof Element&&!e.target.closest(".settings-button,.settings-pop"))setOpen(false)
     }
     document.addEventListener("pointerdown",outside,true)
-    return ()=>document.removeEventListener("pointerdown",outside,true)
+    const esc=(e:KeyboardEvent)=>{if(e.key==='Escape')setOpen(false)}
+    addEventListener('keydown',esc)
+    return ()=>{document.removeEventListener("pointerdown",outside,true);removeEventListener('keydown',esc)}
   },[open])
   const replay = useGame((s) => s.replayCinematic),
     reset = useGame((s) => s.resetProgress);
@@ -626,7 +516,7 @@ function Settings() {
       {open && (
         <div className="settings-pop">
           <b>{tr("SETTINGS · RC")}</b><div className="settings-language">{tr("Language:")}<Language/></div>
-          <details className="credits"><summary>{tr("3D MODEL CREDITS")}</summary>{models.map(([name,url,author])=><p key={url}><a href={url} target="_blank" rel="noreferrer">{tr(name)}</a> — {tr(author)} · <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">{tr("CC BY 4.0")}</a></p>)}</details>
+          <details className="credits"><summary>{tr("3D MODEL CREDITS")}</summary><p>{tr("Models adapted for scale, animation and performance.")}</p>{models.map(([name,url,author])=><p key={url}><a href={url} target="_blank" rel="noreferrer">{tr(name)}</a> — {tr(author)} · <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">{tr("CC BY 4.0")}</a></p>)}</details>
           <label className="outfitPicker">{tr("OUTFIT")}
           <select value={outfit} aria-disabled={driving} onMouseDown={e=>{if(driving){e.preventDefault();warn(true)}}}
            onKeyDown={e=>{if(driving&&e.key!=="Tab"&&e.key!=="Escape"){e.preventDefault();warn(true)}}}
@@ -644,6 +534,7 @@ function Settings() {
               onChange={(e) => volume(+e.target.value)}
             />
           </label>
+          <SoundControls/>
           <button onClick={()=>{setOpen(false);replay()}}>{tr("REPLAY ISLAND INTRO")}</button>
           <button
             className="danger"
@@ -724,16 +615,8 @@ function Boot({ready,fonts}:{ready:boolean,fonts:boolean}){
 
   return <Intro ready={pct}/>
 }
-import {desktopMusic} from "./Music"
-function cvOnlyDevice(){
-  const ua=navigator.userAgent
-  // iPadOS with desktop browsing reports a Mac user agent.
-  const ipad=/Macintosh|MacIntel/i.test(ua+" "+navigator.platform)&&navigator.maxTouchPoints>1
-  const handheld=/iPhone|iPad|iPod|Android|Tablet|Kindle|Silk\/|Mobile|PlayBook/i.test(ua)
-  return ipad||handheld||matchMedia("(pointer: coarse)").matches||
-    matchMedia("(max-width: 640px)").matches||
-    (navigator.maxTouchPoints>1&&matchMedia("(hover: none)").matches)
-}
+import {SoundControls,Progress,Finale,Radar,complete} from "./Release"
+import {desktopMusic,effects} from "./Music"
 export default function App() {
   const [ready,setReady]=useState(false),[fonts,setFonts]=useState(false)
   const started = useGame((s) => s.started),
@@ -741,15 +624,29 @@ export default function App() {
     mapOpen = useGame((s) => s.mapOpen),
     skillsOpen = useGame((s) => s.skillsOpen);
   const quality="AUTO"
-  const [mobile] = useState(cvOnlyDevice)
-  useEffect(()=>{if(!mobile)return desktopMusic()},[mobile])
+  useEffect(()=>desktopMusic(),[])
   useEffect(()=>{document.fonts.ready.then(()=>setFonts(true))},[])
-  if (mobile)
-    return (
-      <ErrorBoundary>
-        <QuickCV mobile/>
-      </ErrorBoundary>
-    );
+  const ending=useGame(g=>g.ending)
+  const blocked=useGame(g=>!!(g.settings||g.ending||g.challenge||g.skillsOpen||g.quickCv||g.mapOpen))
+  const [hidden,hide]=useState(document.hidden)
+  useEffect(()=>{
+    const visibility=()=>hide(document.hidden)
+    const blur=()=>{for(const code of ['KeyW','KeyS','KeyA','KeyD','KeyR','Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'])window.dispatchEvent(new KeyboardEvent('keyup',{code}))}
+    document.addEventListener('visibilitychange',visibility);window.addEventListener('blur',blur)
+    const off=useGame.subscribe((g,p)=>{
+     if(g.unlocked!==p.unlocked&&complete(g.unlocked)&&!complete(p.unlocked)&&!g.burst){
+       const burst=Date.now();useGame.setState({burst,dialogue:{speaker:"100%",lines:[document.documentElement.lang==="es"?"¡Has completado el archipiélago! Gracias por recorrer mi historia.":"Archipelago complete! Thank you for exploring my journey."]}})
+       setTimeout(()=>{if(useGame.getState().burst===burst)useGame.setState({burst:0})},5200)
+     }
+    })
+    return ()=>{off();document.removeEventListener('visibilitychange',visibility);window.removeEventListener('blur',blur)}
+  },[])
+  const paused=blocked||hidden
+  useEffect(()=>{
+    if(!paused)return
+    const start=performance.now(),pet=useGame.getState().pet
+    return ()=>{if(pet&&useGame.getState().pet===pet)pet.paused=(pet.paused||0)+performance.now()-start}
+  },[paused])
   const effective = quality === "AUTO" ? autoQuality() : quality;
   const dpr =
     effective === "LOW"
@@ -761,7 +658,7 @@ export default function App() {
     <ErrorBoundary>
       <KeyboardControls map={controls}>
         <main className="game">
-          <Canvas
+          <Canvas onCreated={({gl})=>{gl.domElement.addEventListener("webglcontextlost",()=>{useGame.setState({started:false});location.replace("?cv=1")},{once:true})}} frameloop={paused?"never":"always"} fallback={<a className="cv-safe" href="?cv=1">{tr("VIEW QUICK CV")}</a>}
             shadows={effective !== "LOW"}
             camera={{ position: [9, 10, 13], fov: 48 }}
             dpr={dpr as [number, number]}
@@ -773,19 +670,19 @@ export default function App() {
             }}
           >
             <Suspense fallback={null}>
-              <Physics gravity={[0, -42, 0]} debug={false}>
+              <Physics paused={paused} gravity={[0, -42, 0]} debug={false}>
                 <World quality={effective} /><FirstFrames done={()=>setReady(true)}/>
               </Physics>
             </Suspense>
           </Canvas>
-          {!started?<Boot ready={ready} fonts={fonts}/>:<><HUD />
+          {!started?<Boot ready={ready} fonts={fonts}/>:<><HUD />{!blocked&&<Radar/>}{ending&&<Finale/>}
           <Challenges />
 
           {mapOpen && <MapPanel />}
           {skillsOpen && <Skills />}
           <Cinematic />
           <SwimStatus/><Settings />
-          <Soundscape /></>}{quickCv&&<QuickCV/>}
+          <Soundscape /></>}{quickCv&&<QuickCV close={useGame.getState().toggleCv}/>}
 
         </main>
       </KeyboardControls>
