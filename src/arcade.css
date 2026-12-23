@@ -1,0 +1,107 @@
+.tiles,
+.lights,
+.mines {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin: 12px auto;
+}
+.lights {
+  grid-template-columns: repeat(5, 1fr);
+}
+.mines {
+  width: min(100%, 48vh, 348px);
+  grid-template-columns: repeat(8, 1fr);
+  gap: 3px;
+}
+.task .tiles button,
+.task .lights button,
+.task .mines button {
+  margin: 0;
+  text-align: center;
+  padding: 8px 0;
+}
+.task .mines button {
+  aspect-ratio: 1;
+  border-radius: 4px;
+  padding: 0;
+  white-space: pre;
+  color: #ffd880;
+  font: bold 16px monospace;
+}
+.task .mines button:disabled,
+.task .tiles button:disabled {
+  background: #07141a;
+  color: #80ebd7;
+  border-color: #102734;
+  outline: none;
+}
+.lights button[aria-pressed="true"] {
+  color: #ffe693;
+  box-shadow: inset 0 0 24px #f4c14255;
+}
+.arcade {
+  display: block;
+  width: min(100%, 58vh);
+  margin: auto;
+  background: #05131c;
+  border: 1px solid #33565f;
+  border-radius: 10px;
+  touch-action: none;
+}
+.wiring {
+  touch-action: none;
+  user-select: none;
+}
+.task .wiring button {
+  touch-action: none;
+  cursor: grab;
+}
+.solarLine {
+  position: relative;
+  margin: 35px 17px;
+  height: 40px;
+  background: #06121e;
+  border-radius: 12px;
+}
+.solarLine i {
+  position: absolute;
+  height: 100%;
+  width: 20%;
+  background: #286452;
+  border-inline: 2px solid #96ffdd;
+}
+.solarLine span {
+  position: absolute;
+  transform: translateX(-50%);
+  color: #ffd86a;
+  font-size: 33px;
+  line-height: 40px;
+  text-shadow: 0 0 12px orange;
+}
+.lunarDisc {
+  display: block;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 1px solid #96a9b5;
+  margin: 6px auto;
+  box-shadow: 0 0 14px #ffe0aa24;
+}
+.task button.crystal {
+  font-size: 38px;
+  color: #76c7b2;
+}
+.task button.crystal[data-lit="true"] {
+  background: #9dfde1;
+  color: #12333c;
+  box-shadow: 0 0 24px #87ffce66;
+}
+.berg,.locks{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;width:min(100%,46vh,315px);margin:16px auto}
+.task .berg button,.task .locks button{margin:0;padding:0;aspect-ratio:1;text-align:center;background:#215b74;color:#fff4af;font:bold 22px system-ui}
+.task .berg button:disabled{background:#183044;cursor:default;outline:none;border:none}
+.task .berg button.rift{background:#040f18}
+.task .berg button.diver{background:#76e3d3;color:#0c2434}
+.locks{grid-template-columns:repeat(3,1fr)}
+.task .locks button{border-radius:50%;border:3px double #dcba7e;background:#112535}
+.locks span{display:block;font-size:32px;line-height:1;transition:transform .2s}

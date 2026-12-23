@@ -1,0 +1,658 @@
+{
+  "Programming · C#": [
+    {
+      "question": "Which keyword declares a Boolean?",
+      "answer": "bool",
+      "note": "bool visible = true;",
+      "code": "___ visible = true;"
+    },
+    {
+      "question": "Declare a single character.",
+      "answer": "char",
+      "note": "char grade = 'A';",
+      "code": "___ grade = 'A';"
+    },
+    {
+      "question": "Which C# alias stores text?",
+      "answer": "string",
+      "note": "string city = \"Bristol\";",
+      "code": "___ city = \"Bristol\";"
+    },
+    {
+      "question": "Which keyword returns the result?",
+      "answer": "return",
+      "note": "int Add(int x, int y) { return x + y; }",
+      "code": "int Add(int x, int y) { ___ x + y; }"
+    }
+  ],
+  "Web · HTML": [
+    {
+      "question": "Complete the opening tag for a paragraph.",
+      "answer": "p",
+      "note": "<p>Felipe</p>",
+      "code": "<___>Felipe</p>"
+    },
+    {
+      "question": "Complete the opening tag for a link.",
+      "answer": "a",
+      "note": "<a>Portfolio</a>",
+      "code": "<___>Portfolio</a>"
+    },
+    {
+      "question": "Complete the opening tag for a button.",
+      "answer": "button",
+      "note": "<button>OK</button>",
+      "code": "<___>OK</button>"
+    },
+    {
+      "question": "Complete the opening tag for a list item.",
+      "answer": "li",
+      "note": "<li>Bristol</li>",
+      "code": "<___>Bristol</li>"
+    }
+  ],
+  "Data · SQL": [
+    {
+      "question": "Specify the source table.",
+      "answer": "FROM",
+      "note": "SELECT name FROM students;",
+      "code": "SELECT name ___ students;"
+    },
+    {
+      "question": "Filter these rows.",
+      "answer": "WHERE",
+      "note": "SELECT * FROM teams WHERE points > 3;",
+      "code": "SELECT * FROM teams ___ points > 3;"
+    },
+    {
+      "question": "Sort by score.",
+      "answer": "ORDER",
+      "note": "SELECT * FROM teams ORDER BY points;",
+      "code": "SELECT * FROM teams ___ BY points;"
+    },
+    {
+      "question": "Group by city.",
+      "answer": "GROUP",
+      "note": "SELECT city, COUNT(*) FROM users GROUP BY city;",
+      "code": "SELECT city, COUNT(*) FROM users ___ BY city;"
+    }
+  ],
+  "Intensive English": [
+    {
+      "question": "Use the present tense of “to be”.",
+      "answer": "are",
+      "note": "We are in England.",
+      "code": "We ___ in England."
+    },
+    {
+      "question": "Use the past tense of “go”.",
+      "answer": "went",
+      "note": "I went to Bristol yesterday.",
+      "code": "I ___ to Bristol yesterday."
+    },
+    {
+      "question": "Complete with a or an.",
+      "answer": "an",
+      "note": "I am an engineer.",
+      "code": "I am ___ engineer."
+    },
+    {
+      "question": "Use the present tense of “to have”.",
+      "answer": "has",
+      "note": "She has a ticket.",
+      "code": "She ___ a ticket."
+    }
+  ],
+  "CTI": [
+    {
+      "question": "Which team worked from Córdoba?",
+      "answer": "CTI",
+      "note": "✓ CTI",
+      "options": [
+        "CTI",
+        "SPAI innova",
+        "innovAhead",
+        "Altia"
+      ]
+    },
+    {
+      "question": "Which technology is listed for this role?",
+      "answer": "Visual Basic",
+      "note": "✓ Visual Basic",
+      "options": [
+        "Visual Basic",
+        "EKON KARAT",
+        "Microservices",
+        "XAML"
+      ]
+    },
+    {
+      "question": "Which city and work arrangement match this role?",
+      "answer": "Córdoba · On site",
+      "note": "✓ Córdoba · On site",
+      "options": [
+        "Córdoba · On site",
+        "Écija · Remote",
+        "Madrid · Remote",
+        "Valladolid · Remote"
+      ]
+    },
+    {
+      "question": "Which editor did Felipe use for .NET at CTI?",
+      "options": [
+        "Visual Studio 2019",
+        "NetBeans",
+        "Xcode",
+        "Android Studio"
+      ],
+      "answer": "Visual Studio 2019",
+      "note": "✓ Visual Studio 2019"
+    }
+  ],
+  "SPAI innova": [
+    {
+      "question": "Which team worked from Écija?",
+      "answer": "SPAI innova",
+      "note": "✓ SPAI innova",
+      "options": [
+        "SPAI innova",
+        "innovAhead",
+        "Altia",
+        "Balidea"
+      ]
+    },
+    {
+      "question": "Which technology is listed for this role?",
+      "answer": "EKON KARAT",
+      "note": "✓ EKON KARAT",
+      "options": [
+        "EKON KARAT",
+        "Microservices",
+        "XAML",
+        "NUnit"
+      ]
+    },
+    {
+      "question": "Which city and work arrangement match this role?",
+      "answer": "Écija · Remote",
+      "note": "✓ Écija · Remote",
+      "options": [
+        "Écija · Remote",
+        "Madrid · Remote",
+        "Valladolid · Remote",
+        "Santiago de Compostela · Remote"
+      ]
+    },
+    {
+      "question": "Which platform did Felipe use to build enterprise applications?",
+      "options": [
+        "Java EE",
+        "Django",
+        "Ruby on Rails",
+        "Laravel"
+      ],
+      "answer": "Java EE",
+      "note": "✓ Java EE"
+    }
+  ],
+  "innovAhead": [
+    {
+      "question": "Which team worked from Madrid?",
+      "answer": "innovAhead",
+      "note": "✓ innovAhead",
+      "options": [
+        "innovAhead",
+        "Altia",
+        "Balidea",
+        "CTI"
+      ]
+    },
+    {
+      "question": "Which technology is listed for this role?",
+      "answer": "Microservices",
+      "note": "✓ Microservices",
+      "options": [
+        "Microservices",
+        "XAML",
+        "NUnit",
+        "Visual Basic"
+      ]
+    },
+    {
+      "question": "Which city and work arrangement match this role?",
+      "answer": "Madrid · Remote",
+      "note": "✓ Madrid · Remote",
+      "options": [
+        "Madrid · Remote",
+        "Valladolid · Remote",
+        "Santiago de Compostela · Remote",
+        "Córdoba · On site"
+      ]
+    },
+    {
+      "question": "What project did Felipe discuss in daily meetings in English?",
+      "options": [
+        "Order Bot",
+        "ERP Analytics",
+        "Project Atlas",
+        "Sales Hub"
+      ],
+      "answer": "Order Bot",
+      "note": "✓ Order Bot"
+    }
+  ],
+  "Altia": [
+    {
+      "question": "Which team worked from Valladolid?",
+      "answer": "Altia",
+      "note": "✓ Altia",
+      "options": [
+        "Altia",
+        "Balidea",
+        "CTI",
+        "SPAI innova"
+      ]
+    },
+    {
+      "question": "Which technology is listed for this role?",
+      "answer": "XAML",
+      "note": "✓ XAML",
+      "options": [
+        "XAML",
+        "NUnit",
+        "Visual Basic",
+        "EKON KARAT"
+      ]
+    },
+    {
+      "question": "Which city and work arrangement match this role?",
+      "answer": "Valladolid · Remote",
+      "note": "✓ Valladolid · Remote",
+      "options": [
+        "Valladolid · Remote",
+        "Santiago de Compostela · Remote",
+        "Córdoba · On site",
+        "Écija · Remote"
+      ]
+    },
+    {
+      "question": "Which Git client did Felipe use at Altia?",
+      "options": [
+        "SourceTree",
+        "Tower",
+        "GitKraken",
+        "Fork"
+      ],
+      "answer": "SourceTree",
+      "note": "✓ SourceTree"
+    }
+  ],
+  "Balidea": [
+    {
+      "question": "Which team worked from Santiago de Compostela?",
+      "answer": "Balidea",
+      "note": "✓ Balidea",
+      "options": [
+        "Balidea",
+        "CTI",
+        "SPAI innova",
+        "innovAhead"
+      ]
+    },
+    {
+      "question": "Which technology is listed for this role?",
+      "answer": "NUnit",
+      "note": "✓ NUnit",
+      "options": [
+        "NUnit",
+        "Visual Basic",
+        "EKON KARAT",
+        "Microservices"
+      ]
+    },
+    {
+      "question": "Which city and work arrangement match this role?",
+      "answer": "Santiago de Compostela · Remote",
+      "note": "✓ Santiago de Compostela · Remote",
+      "options": [
+        "Santiago de Compostela · Remote",
+        "Córdoba · On site",
+        "Écija · Remote",
+        "Madrid · Remote"
+      ]
+    },
+    {
+      "question": "Which version control system did Felipe use alongside Git?",
+      "options": [
+        "Subversion",
+        "Perforce",
+        "Mercurial",
+        "Bazaar"
+      ],
+      "answer": "Subversion",
+      "note": "✓ Subversion"
+    }
+  ],
+  "Telephone box": [
+    {
+      "question": "Which key starts flight?",
+      "answer": "SPACE",
+      "note": "✓ SPACE",
+      "options": [
+        "SPACE",
+        "E",
+        "M",
+        "L"
+      ]
+    },
+    {
+      "question": "What does Felipe remove when he changes?",
+      "answer": "Glasses",
+      "note": "✓ Glasses",
+      "options": [
+        "Glasses",
+        "Boots",
+        "Scarf",
+        "Hat"
+      ]
+    },
+    {
+      "question": "Which letter appears on the suit?",
+      "answer": "S",
+      "note": "✓ S",
+      "options": [
+        "S",
+        "B",
+        "F",
+        "K"
+      ]
+    },
+    {
+      "question": "Which vehicle unlocks with the suit?",
+      "answer": "Mustang",
+      "note": "✓ Mustang",
+      "options": [
+        "Mustang",
+        "Tram",
+        "Kayak",
+        "Bicycle"
+      ]
+    }
+  ],
+  "Arrival": [
+    {
+      "question": "In which part of England is Bristol?",
+      "answer": "South West",
+      "note": "✓ South West",
+      "options": [
+        "South West",
+        "North East",
+        "North West",
+        "South East"
+      ]
+    },
+    {
+      "question": "Which river flows through Bristol?",
+      "answer": "Avon",
+      "note": "✓ Avon",
+      "options": [
+        "Avon",
+        "Thames",
+        "Mersey",
+        "Tyne"
+      ]
+    },
+    {
+      "question": "Which currency is used in Bristol?",
+      "answer": "Pound sterling",
+      "note": "✓ Pound sterling",
+      "options": [
+        "Pound sterling",
+        "Euro",
+        "Yen",
+        "Peso"
+      ]
+    },
+    {
+      "question": "Which school did Felipe attend here?",
+      "answer": "International House Bristol",
+      "note": "✓ International House Bristol",
+      "options": [
+        "International House Bristol",
+        "ITEC",
+        "Dabo",
+        "IES Juan de la Cierva"
+      ]
+    }
+  ],
+  "International Mode": [
+    {
+      "question": "How many months did Felipe spend here?",
+      "answer": "3",
+      "note": "✓ 3",
+      "options": [
+        "3",
+        "6",
+        "9",
+        "12"
+      ]
+    },
+    {
+      "question": "When did the stay begin?",
+      "answer": "May 2023",
+      "note": "✓ May 2023",
+      "options": [
+        "May 2023",
+        "April 2023",
+        "June 2023",
+        "May 2022"
+      ]
+    },
+    {
+      "question": "When did the stay end?",
+      "answer": "July 2023",
+      "note": "✓ July 2023",
+      "options": [
+        "July 2023",
+        "August 2023",
+        "May 2023",
+        "July 2024"
+      ]
+    },
+    {
+      "question": "What level of English did Felipe certify after Bristol?",
+      "answer": "B2",
+      "note": "✓ B2",
+      "options": [
+        "B2",
+        "A1",
+        "C2",
+        "B1"
+      ]
+    }
+  ],
+  "Classroom": [
+    {
+      "question": "Who developed Classroom?",
+      "answer": "Google",
+      "note": "✓ Google",
+      "options": [
+        "Google",
+        "Adobe",
+        "Microsoft",
+        "Apple"
+      ]
+    },
+    {
+      "question": "Which tool is designed for class video calls?",
+      "answer": "Google Meet",
+      "note": "✓ Google Meet",
+      "options": [
+        "Google Meet",
+        "Google Maps",
+        "Google Sheets",
+        "Google Keep"
+      ]
+    },
+    {
+      "question": "Which tool can create a quiz?",
+      "answer": "Google Forms",
+      "note": "✓ Google Forms",
+      "options": [
+        "Google Forms",
+        "Google Earth",
+        "Google Lens",
+        "Google Calendar"
+      ]
+    },
+    {
+      "question": "Which service stores Classroom files?",
+      "answer": "Google Drive",
+      "note": "✓ Google Drive",
+      "options": [
+        "Google Drive",
+        "Google Maps",
+        "Google Chat",
+        "YouTube"
+      ]
+    }
+  ],
+  "Cyber Mentor": [
+    {
+      "question": "Which adds a second login check?",
+      "answer": "2FA",
+      "note": "✓ 2FA",
+      "options": [
+        "2FA",
+        "PDF",
+        "CSS",
+        "USB"
+      ]
+    },
+    {
+      "question": "Where should you keep unique passwords?",
+      "answer": "Password manager",
+      "note": "✓ Password manager",
+      "options": [
+        "Password manager",
+        "Public chat",
+        "Social media",
+        "Shared note"
+      ]
+    },
+    {
+      "question": "What helps restore deleted files?",
+      "answer": "Backup",
+      "note": "✓ Backup",
+      "options": [
+        "Backup",
+        "Firewall",
+        "VPN",
+        "Bluetooth"
+      ]
+    },
+    {
+      "question": "Who should receive your sign-in code?",
+      "answer": "Nobody",
+      "note": "✓ Nobody",
+      "options": [
+        "Nobody",
+        "A stranger",
+        "A caller",
+        "A classmate"
+      ]
+    }
+  ],
+  "DAW Tutor": [
+    {
+      "question": "Where does Felipe tutor DAW?",
+      "answer": "ITEC",
+      "note": "✓ ITEC",
+      "options": [
+        "ITEC",
+        "CTI",
+        "Balidea",
+        "Altia"
+      ]
+    },
+    {
+      "question": "Which year did Felipe start at ITEC?",
+      "answer": "2025",
+      "note": "✓ 2025",
+      "options": [
+        "2025",
+        "2021",
+        "2022",
+        "2023"
+      ]
+    },
+    {
+      "question": "Which area is DAW about?",
+      "answer": "Web development",
+      "note": "✓ Web development",
+      "options": [
+        "Web development",
+        "Dentistry",
+        "Cooking",
+        "Music"
+      ]
+    },
+    {
+      "question": "Which language defines page structure?",
+      "answer": "HTML",
+      "note": "✓ HTML",
+      "options": [
+        "HTML",
+        "SQL",
+        "C#",
+        "Bash"
+      ]
+    }
+  ],
+  "Ocean echoes · One Piece": [
+    {
+      "question": "Which musician hopes to reunite with Laboon?",
+      "answer": "Brook",
+      "note": "✓ Brook",
+      "options": [
+        "Brook",
+        "Zoro",
+        "Sanji",
+        "Usopp"
+      ]
+    },
+    {
+      "question": "Where did the crew promise to return?",
+      "answer": "Twin Cape",
+      "note": "✓ Twin Cape",
+      "options": [
+        "Twin Cape",
+        "Water 7",
+        "Wano",
+        "Skypiea"
+      ]
+    },
+    {
+      "question": "What animal is Laboon?",
+      "answer": "Whale",
+      "note": "✓ Whale",
+      "options": [
+        "Whale",
+        "Dolphin",
+        "Shark",
+        "Octopus"
+      ]
+    },
+    {
+      "question": "What was Brook’s role in the crew?",
+      "answer": "Musician",
+      "note": "✓ Musician",
+      "options": [
+        "Musician",
+        "Cook",
+        "Navigator",
+        "Doctor"
+      ]
+    }
+  ]
+}

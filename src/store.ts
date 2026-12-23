@@ -1,0 +1,246 @@
+import type { Challenge } from "./challenges";
+import { create } from "zustand";
+
+export type Zone =
+  "beginning" | "university" | "developer-city" | "bristol" | "academy";
+type Dialogue = { speaker: string; lines: string[] } | null;
+export type Outfit="Normal"|"Hero"|"Pirate"|"Skeleton"|"Alien"|"Statue"
+export const needsAir=(o:Outfit)=>o==="Normal"||o==="Pirate"
+export const statueAward="ARCADE: Thalia · Theatre masks"
+export const wreckAward="ARCADE: Shipwreck · Salvage"
+type Persisted = {
+  drowned?:boolean;outfit?:Outfit;
+  wearSuit?:boolean;
+  powerOn?: boolean;
+  zone?: Zone;
+  unlocked?: string[];
+  careerStep?: number;
+  bristolStep?: number;
+  academyStep?: number;
+  quality?: string;
+  reducedMotion?: boolean;
+  master?: number;
+  ambience?: number;
+  sfx?: number;
+};
+type GameState = {
+  returning:boolean;arrival:number;pet:null|{x:number,z:number,start:number}; driving:boolean; home:number;
+  wearSuit:boolean;
+  drowned:boolean;firstDrowning:()=>void;outfit:Outfit; dress:(o:Outfit)=>void;
+  air:number;
+  edge:string;
+  seat: null | { x: number; z: number; yaw: number };
+  challenge: Challenge | null;
+  prompt: string | null;
+  burst: number;
+  started: boolean;
+  quickCv: boolean;
+  mapOpen: boolean;
+  skillsOpen: boolean;
+  powerOn: boolean;
+  zone: Zone;
+  cinematic: string | null;
+  playerPosition: [number, number, number];
+  dialogue: Dialogue;
+  achievement: string | null;
+  unlocked: string[];
+  careerStep: number;
+  bristolStep: number;
+  academyStep: number;
+  start: () => void;
+  toggleCv: () => void;
+  toggleMap: () => void;
+  toggleSkills: () => void;
+  setZone: (z: Zone) => void;
+  travelTo: (z: Zone, title?: string, subtitle?: string, carry?:boolean) => void;
+  endCinematic: () => void;
+  replayCinematic: () => void;
+  setPlayerPosition: (p: [number, number, number]) => void;
+  setDialogue: (d: Dialogue) => void;
+  unlock: (a: string) => void;
+  resetProgress: () => void;
+};
+export const SAVE_KEY = "felipe-exe-challenges-v1",
+  SEEN_KEY = "felipe-exe-cinematics-v099";
+
+const read = (): Persisted => {
+  try {
+    const current = localStorage.getItem(SAVE_KEY);
+    if (current) return JSON.parse(current);
+    return {};
+  } catch {
+    return {};
+  }
+};
+import {oceanKeys} from './Ocean'
+const initial = read();
+initial.unlocked=initial.unlocked?.filter(key=>!key.startsWith('ARCADE: Sunken Antarctica'))
+let toastTimer:number|undefined
+const seen = (): Zone[] => {
+  try {
+    return JSON.parse(localStorage.getItem(SEEN_KEY) || "[]");
+  } catch {
+    return [];
+  }
+};
+const persist = (get: any, extra: Persisted = {}) => {
+  try {
+    localStorage.setItem(
+      SAVE_KEY,
+      JSON.stringify({
+        drowned:get().drowned,outfit:get().outfit,wearSuit:get().wearSuit, powerOn: get().powerOn,
+        zone: get().zone,
+        unlocked: get().unlocked,
+        careerStep: get().careerStep,
+        bristolStep: get().bristolStep,
+        academyStep: get().academyStep,
+        ...extra,
+      }),
+    );
+  } catch {}
+};
+const titles: Record<Zone, [string, string]> = {
+  beginning: [
+    "THE BEGINNING",
+    "Where systems, electricity and curiosity started.",
+  ],
+  university: ["UNIVERSITY", "Build the foundations · Computer Engineering"],
+  "developer-city": [
+    "DEVELOPER CITY",
+    "From first commit to production software.",
+  ],
+  bristol: ["BRISTOL", "English → International Mode"],
+  academy: ["THE ACADEMY", "Developer → Teacher"],
+};
+let cinemaTimer: number | undefined;
+const cinema = (set: any, z: Zone, force = false) => {
+
+  if (!force && seen().includes(z)) return;
+  clearTimeout(cinemaTimer);
+  const [t, sub] = titles[z];
+  set({ cinematic: `${z}|||${t}|||${sub}` });
+  if (!seen().includes(z))
+    localStorage.setItem(SEEN_KEY, JSON.stringify([...seen(), z]));
+  cinemaTimer = window.setTimeout(() => set({ cinematic: null }), 5000);
+};
+export const skeletonAward="ARCADE: Lost sailor · Bone pairs"
+export const ownsSkeleton=(s:Pick<GameState,"drowned"|"unlocked">)=>s.drowned||s.unlocked.includes(skeletonAward)
+export const walksUnderwater=(o:Outfit)=>o==="Skeleton"||o==="Statue"
+export function hasOutfit(o:Outfit,s:Pick<GameState,"unlocked"|"drowned">){
+  if(o==="Normal")return true
+  if(o==="Skeleton")return ownsSkeleton(s)
+  return s.unlocked.includes(({Hero:"BRISTOL: Telephone box",Pirate:wreckAward,Alien:"ARCADE: UFO · Signal repair",Statue:statueAward})[o])
+}
+const savedOutfit=initial.outfit??(initial.wearSuit!==false&&initial.unlocked?.includes("BRISTOL: Telephone box")?"Hero":"Normal")
+export const useGame = create<GameState>((set, get) => ({
+  returning:false,arrival:0,pet:null,driving:false,home:0,wearSuit:savedOutfit==="Hero"&&!!initial.unlocked?.includes("BRISTOL: Telephone box"),air:100,edge:"",
+  outfit:savedOutfit,drowned:!!initial.drowned,
+  firstDrowning:()=>{
+    if(ownsSkeleton(get()))return
+    set({drowned:true,outfit:"Skeleton",wearSuit:false,air:100})
+    persist(get)
+  },
+  dress:(outfit)=>{
+    const g=get()
+    if(g.driving)return
+    if(!hasOutfit(outfit,g))return
+    set({outfit,wearSuit:outfit==="Hero",air:needsAir(outfit)?g.air:100})
+    persist(get)
+  },
+  challenge: null,
+  prompt: null,
+  burst: 0,
+  seat: null,
+  started: false,
+  quickCv: false,
+  mapOpen: false,
+  skillsOpen: false,
+  powerOn: !!initial.powerOn,
+  zone: initial.zone || "beginning",
+  cinematic: null,
+  playerPosition: [0, 1, 8],
+  dialogue: null,
+  achievement: null,
+  unlocked: initial.unlocked || [],
+  careerStep: initial.careerStep || 0,
+  bristolStep: initial.bristolStep || 0,
+  academyStep: initial.academyStep || 0,
+  start: () => {
+    set({ started: true });
+
+  },
+  toggleCv: () =>
+    set((s) => ({ quickCv: !s.quickCv, mapOpen: false, skillsOpen: false })),
+  toggleMap: () =>
+    set((s) => ({ mapOpen: !s.mapOpen, quickCv: false, skillsOpen: false })),
+  toggleSkills: () =>
+    set((s) => ({ skillsOpen: !s.skillsOpen, quickCv: false, mapOpen: false })),
+
+  setZone: (zone) => get().travelTo(zone),
+  travelTo: (zone,_title,_subtitle,carry=false) => {
+    const g = get();
+    if (g.cinematic || g.challenge) return;
+    if (zone !== "beginning" && !g.powerOn) return;
+    if (
+      ["developer-city", "bristol", "academy"].includes(zone) &&
+      !g.unlocked.includes("HELLO, ENGINEER")
+    )
+      return;
+    if (["bristol", "academy"].includes(zone) && g.careerStep < 5) return;
+    if (zone === "academy" && !g.unlocked.includes("ENGLISH MODE ACTIVATED"))
+      return;
+    const order=["beginning","university","developer-city","bristol","academy"]
+    set({returning:!_subtitle&&order.indexOf(zone)===order.indexOf(g.zone)-1,pet:null,driving:carry&&g.driving,seat:null,prompt:null,dialogue:null,burst:0,zone,quickCv:false,mapOpen:false,skillsOpen:false,playerPosition:[0,.1,27],edge:"",air:100})
+    persist(get, { zone });
+
+  },
+  endCinematic: () => {
+    clearTimeout(cinemaTimer);
+    set({ cinematic: null });
+  },
+  replayCinematic: () => {
+    set({returning:false,playerPosition:[0,.1,27],arrival:get().arrival+1,driving:false,pet:null,seat:null,prompt:null,challenge:null,dialogue:null,edge:"",air:100,mapOpen:false,skillsOpen:false,quickCv:false})
+    cinema(set,get().zone,true)
+  },
+  setPlayerPosition: (playerPosition) => set({ playerPosition }),
+  setDialogue: (dialogue) => set({ dialogue }),
+  unlock: (a) => {
+    if (get().unlocked.includes(a)) return;
+    const firstBones=a===skeletonAward&&!ownsSkeleton(get())
+    const unlocked = [...get().unlocked, a];
+    const explorer=!unlocked.includes('OCEAN EXPLORER')&&oceanKeys.every(key=>unlocked.includes(key))
+    if(explorer)unlocked.push('OCEAN EXPLORER')
+    const count = (prefix: string) =>
+      unlocked.filter((x) => x.startsWith(prefix)).length;
+    set({
+      unlocked,
+      achievement: a,
+      powerOn: unlocked.includes("FIRST SPARK"),
+      careerStep: count("CAREER: "),
+      bristolStep: count("BRISTOL: "),
+      academyStep: count("TEACHING: "),
+    });
+    if(a==="BRISTOL: Telephone box")get().dress("Hero")
+    else if(firstBones)get().dress("Skeleton")
+    else if(a===statueAward)get().dress("Statue")
+    else if(a===wreckAward)get().dress("Pirate")
+    else if(a==="ARCADE: UFO · Signal repair")get().dress("Alien")
+    persist(get);
+    clearTimeout(toastTimer)
+    toastTimer=window.setTimeout(()=>{
+      if(explorer){
+        set({achievement:'OCEAN EXPLORER'})
+        toastTimer=window.setTimeout(()=>set({achievement:null}),4200)
+      }else set({achievement:null})
+    },4200)
+  },
+
+  resetProgress: () => {
+    localStorage.removeItem(SAVE_KEY);
+    localStorage.removeItem(SEEN_KEY);
+
+    location.reload();
+  },
+}));
+
+export function sceneReady(zone:Zone){if(useGame.getState().zone===zone)cinema(useGame.setState,zone)}

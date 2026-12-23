@@ -1,0 +1,164 @@
+.task,
+.actionprompt {
+  color: #f1faf9;
+  background: #0c1a25;
+  border: 1px solid #395357;
+  border-radius: 20px;
+  box-shadow: 0 20px 70px #0007;
+  font: 16px/1.48 system-ui;
+}
+.task {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: clamp(18px, 4vw, 36px);
+  width: min(510px, 94vw);
+  max-height: 92dvh;
+  background:
+    radial-gradient(ellipse at top left, #15383c, transparent 70%), #091924;
+}
+.task::backdrop {
+  background: #010810b8;
+}
+.task header,
+.wiring {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.task small,
+.choices b {
+  font: bold 13px/1.5 monospace;
+  color: #85f3cb;
+  letter-spacing: 0.07em;
+}
+.task h2 {
+  margin: 14px 0 6px;
+  font-size: 30px;
+  letter-spacing: -0.03em;
+}
+.task p {
+  margin: 8px 0 20px;
+  color: #d4e5e9;
+}
+.task button,
+.task input,
+.task pre {
+  display: block;
+  text-align: left;
+  background: #132936;
+  color: white;
+  border: 1px solid #385160;
+  border-radius: 10px;
+  padding: 12px 16px;
+  font: inherit;
+  width: 100%;
+  margin-top: 8px;
+  cursor: pointer;
+}
+.task pre,
+.task input {
+  font: 17px/1.6 monospace;
+  cursor: text;
+  background: #06131d;
+  color: #a6f6d5;
+  white-space: pre-wrap;
+}
+.task header button {
+  width: auto;
+  padding: 4px 12px;
+  font-size: 22px;
+  margin: 0;
+}
+.choices b {
+  margin-right: 18px;
+}
+.task button:hover,
+.task button[aria-pressed="true"],
+.task :focus-visible {
+  border-color: currentColor;
+  background: #20404a;
+  outline: 2px solid #76efca;
+}
+.task button.confirm {
+  background: #80f0c7;
+  color: #092525;
+  font-weight: bold;
+  text-align: center;
+  margin-top: 16px;
+}
+.task p[role="alert"] {
+  color: #ffb694;
+  margin: 14px 0 0;
+}
+.wiring {
+  position: relative;
+  margin: 10px 0;
+  height: clamp(160px, 36vh, 260px);
+}
+.wiring svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.wiring div {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+}
+.wiring button {
+  margin: 0;
+  width: 58px;
+  height: 21%;
+  padding: 0;
+  text-align: center;
+  font-size: 24px;
+}
+.wiring button:disabled {
+  background: #08191f;
+  cursor: default;
+  border-color: currentColor;
+}
+.actionprompt {
+  position: fixed;
+  bottom: 16%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  padding: 10px 18px;
+  font: bold 14px monospace;
+  pointer-events: none;
+  width: max-content;
+  max-width: 90vw;
+}
+.actionprompt kbd {
+  background: #94ffce;
+  color: #09171e;
+  padding: 4px 8px;
+  margin-right: 12px;
+}
+
+.actionprompt.raised {
+  bottom: min(235px, 40vh);
+  z-index: 119;
+}
+@media (max-height: 560px) {
+  .actionprompt.raised {
+    bottom: 42vh;
+  }
+  .game .dialogue {
+    bottom: 8px;
+    max-height: 34vh;
+    overflow: auto;
+  }
+}
+
+.actionprompt.stand {
+  left: 50%;
+
+  transform: translateX(-50%);
+  z-index: 119;
+}
