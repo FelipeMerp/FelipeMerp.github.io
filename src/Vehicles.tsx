@@ -1,6 +1,6 @@
 import {useGLTF} from '@react-three/drei'
 import {useFrame} from '@react-three/fiber'
-import {RigidBody,BallCollider,RoundCuboidCollider,CylinderCollider,type RapierRigidBody} from '@react-three/rapier'
+import {RigidBody,BallCollider,RoundCuboidCollider,type RapierRigidBody} from '@react-three/rapier'
 import {useEffect,useMemo,useRef,type RefObject} from 'react'
 import * as T from 'three'
 import {Figure} from './Figure'
@@ -17,7 +17,7 @@ export function CarColliders(){
  return <>
  <RoundCuboidCollider friction={0} position={[0,.59,.05]} args={[.97,.337,2.43,.09]}/>
  <RoundCuboidCollider friction={0} position={[0,1.15,.42]} args={[.77,.2,1.03,.1]}/>
- {[-1,1].map(s=>[-1.39,1.61].map(z=><CylinderCollider key={s+':'+z} friction={0} args={[.147,.34]} rotation={[0,0,Math.PI/2]} position={[s*.88,.345,z]}/>))}
+ {[-1,1].map(s=>[-1.39,1.61].map(z=><BallCollider key={s+':'+z} friction={0} args={[.34]} position={[s*.73,.345,z]}/>))}
  </>
 }
 export function Earth(){
@@ -106,7 +106,7 @@ export function Mustang({park,enter,body,driving,car,anchor}:{anchor:RefObject<T
     if(wet&&!useGame.getState().unlocked.includes('AMPHIBIOUS'))useGame.getState().unlock('AMPHIBIOUS')
  }
  // Dampen the vertical suspension only. No lateral drift away from the collider.
- ride.current=driving&&ride.current!==null&&Math.abs(ride.current-p.y)<.2?T.MathUtils.damp(ride.current,p.y,25,dt):p.y
+ ride.current=driving&&ride.current!==null&&Math.abs(ride.current-p.y)<3?p.y+T.MathUtils.clamp((ride.current-p.y)*Math.exp(-30*dt),-.075,.075):p.y
  ref.current.position.set(p.x,ride.current-.08,p.z)
  if(driving&&anchor.current)anchor.current.getWorldQuaternion(ref.current.quaternion)
  else ref.current.rotation.set(park.pitch,a,park.roll,'YXZ')

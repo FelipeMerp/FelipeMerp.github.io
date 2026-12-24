@@ -1,4 +1,4 @@
-# Felipe’s Archipelago · v1.0.0-rc.4.1
+# Felipe’s Archipelago · v1.0.0-rc.5
 
 Usa Node 22.12 o posterior. Extrae el ZIP en una carpeta nueva. Desde la carpeta donde está package.json ejecuta:
 
@@ -47,3 +47,7 @@ Cada vez que te equipas como héroe o alien se reproduce su pista una vez. Al te
 ## Corrección de despliegue RC.4.1
 
 Se ha regenerado el bloqueo de la dependencia @rolldown/pluginutils a partir del registro oficial. Usa Node.js 22 (22.12 o posterior) y npm ci. Si ya tienes la RC.4 en GitHub, únicamente necesitas actualizar package.json, package-lock.json y src/App.tsx para esta corrección. README.md y QA.md documentan la revisión. Mantén tu workflow actual con Node.js 22 y conserva .github.
+
+## RC.5 · Conducción
+
+Los dos vehículos usan apoyo en cuatro puntos, anticipación de pendiente y suspensión amortiguada. En una rampa con velocidad suficiente, el coche conserva el impulso al coronar. Mientras está en el aire no hay tracción ni dirección hasta recuperar el apoyo. La gravedad del vehículo pasa gradualmente de 9,81 en aire a 6,5 bajo el agua. La velocidad objetivo del mega turbo permanece en 31 unidades por segundo. El control de aceleración con R se mantiene.

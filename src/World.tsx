@@ -1,3 +1,4 @@
+import {driveStep,suspension} from './drive'
 import {useFootprint,sidestep,outdoors} from "./habitat"
 import {ascent,swimPitch} from './swim'
 import {observer} from './Contact'
@@ -1422,6 +1423,7 @@ function Player() {
   const gatesHere = useMemo(() => gates(useGame.getState()), [area, awards]);
   const shoreLock=useRef(false),breath=useRef(7);
   const edgeDelay=useRef(0),jumpHeld=useRef(false),armed=useRef(true),drive=useGame(s=>s.driving),home=useGame(s=>s.home)
+  const ride=useRef(suspension())
   const car=useRef({yaw:0,speed:0}),[park,setPark]=useState(()=>parking(area))
   const unlocked=awards.includes("BRISTOL: Telephone box")
   const lastZ = useRef<number | null>(null),
@@ -1537,6 +1539,7 @@ function Player() {
     return ()=>{off();window.removeEventListener("keydown",toggle)}
   },[zone])
   useEffect(() => {
+    ride.current=suspension()
     const heading=returning&&home===lastHome.current?Math.PI:0
     orbit.current.yaw=heading;orbit.current.pitch=zone==="bristol" ? .64 : .38;rig.lead.set(0,0,0);jumpHeld.current=false;armed.current=true;car.current={yaw:heading,speed:0};rig.grade.set(0,heading,0);setPark(parking(zone));breath.current=7;useGame.setState({air:100,edge:"",pet:null})
     const rb = body.current;
@@ -1563,6 +1566,7 @@ function Player() {
     const p=rb.translation()
     if(enter){
       rig.grade.copy(attitude(park,park.yaw));car.current={yaw:park.yaw,speed:0}
+      ride.current={...suspension(),pitch:rig.grade.x,roll:rig.grade.z}
       orbit.current.yaw=park.yaw
       placement.current={x:park.x,y:park.y+.09,z:park.z}
     }else{
@@ -1680,8 +1684,8 @@ function Player() {
       ((rig.step.z * cs - rig.step.x * sn) * speed - rig.velocity.z) * alpha;
     if(drive){
       const carState=car.current
-      carState.speed=THREE.MathUtils.damp(carState.speed,-z*(stateNow.turbo===2?31:stateNow.turbo?19:11),z?4:8,dt)
-      if(x){
+      if(!ride.current.air)carState.speed=THREE.MathUtils.damp(carState.speed,-z*(stateNow.turbo===2?31:stateNow.turbo?19:11),z?4:8,dt)
+      if(x&&!ride.current.air){
         const proposed=carState.yaw-x*dt*1.85*(carState.speed<-.5?-1:1)
         const q=rig.rotation.setFromEuler(rig.turn.set(rig.grade.x,proposed,rig.grade.z,'YXZ'))
         const center=rig.step.set(0,.61,.05).applyQuaternion(q).add(p)
@@ -1689,28 +1693,30 @@ function Player() {
         if(!blocked)carState.yaw=proposed
       }
       const sample=(x:number,z:number)=>{
-        const hit=world.castRay(new rapier.Ray({x,y:p.y+2.6,z},{x:0,y:-1,z:0}),5,true,rapier.QueryFilterFlags.ONLY_FIXED,undefined,undefined,undefined,c=>!!(c.parent()?.userData as any)?.hill)
-        return Math.max(coast(x,z).y,hit?p.y+2.6-hit.timeOfImpact:-100)
+        const hit=world.castRay(new rapier.Ray({x,y:p.y+2.7,z},{x:0,y:-1,z:0}),6,true,rapier.QueryFilterFlags.ONLY_FIXED,undefined,undefined,undefined,c=>{
+          const tag=c.parent()?.userData as any
+          return !!(tag?.hill||tag?.ground)
+        })
+        return hit?p.y+2.7-hit.timeOfImpact:coast(x,z).y
       }
-      const slope=attitude(p,carState.yaw,sample)
-      const kSlope=1-Math.exp(-13*dt)
-      rig.grade.x+=(slope.x-rig.grade.x)*kSlope
-      rig.grade.z+=(slope.z-rig.grade.z)*kSlope
+      const result=driveStep(ride.current,p,v,carState.yaw,carState.speed,dt,sample)
+      rig.grade.x=result.pitch
+      rig.grade.z=result.roll
       rig.grade.y=carState.yaw
       rb.setRotation(rig.rotation.setFromEuler(rig.grade),true)
       for(const avoid of pedestrians)avoid(p.x,p.y,p.z,carState.yaw)
-      const advance=carState.speed*Math.cos(rig.grade.x)
+      const advance=result.advance
       rig.velocity.x=-Math.sin(carState.yaw)*advance
       rig.velocity.z=-Math.cos(carState.yaw)*advance
       // Sweep the full bumper between physics steps, including reversing uphill.
       if(Math.abs(advance)>.001){
         const origin=rig.step.set(0,.61,.05).applyQuaternion(rig.rotation).add(p)
-        const travel={x:rig.velocity.x,y:carState.speed*Math.sin(rig.grade.x),z:rig.velocity.z}
+        const travel={x:rig.velocity.x,y:result.vy,z:rig.velocity.z}
         const hit=world.castShape(origin,rig.rotation,travel,rig.clearance,.005,dt,true,rapier.QueryFilterFlags.ONLY_FIXED,undefined,undefined,rb,c=>{const tag=c.parent()?.userData as any;return !!(tag?.tree||tag?.roadBlock||tag?.building)})
         if(hit && (hit.time_of_impact>0 || travel.x*hit.normal1.x+travel.z*hit.normal1.z<0)){
           const permitted=Math.max(0,hit.time_of_impact/dt-.01)
           rig.velocity.x*=permitted;rig.velocity.z*=permitted
-          carState.speed=0
+          carState.speed=0;result.advance=0
         }
       }
       if(!orbit.current.drag)orbit.current.yaw+=Math.atan2(Math.sin(carState.yaw-yaw),Math.cos(carState.yaw-yaw))*(1-Math.exp(-5*dt))
@@ -1733,12 +1739,12 @@ function Player() {
     if(jump)armed.current=false
     const radius=Math.hypot(p.x,p.z)
     // Remove only lateral freedom after braking on the sloping sand.
-    const hold=!x&&!z&&!jump&&!flying&&!swimming&&radius>28&&Math.hypot(rig.velocity.x,rig.velocity.z)<.06&&Math.abs(v.y)<.8&&Math.abs(p.y-coast(p.x,p.z).y)<.13
+    const hold=!drive&&!x&&!z&&!jump&&!flying&&!swimming&&radius>28&&Math.hypot(rig.velocity.x,rig.velocity.z)<.06&&Math.abs(v.y)<.8&&Math.abs(p.y-coast(p.x,p.z).y)<.13
     if(hold!==shoreLock.current){rb.setEnabledTranslations(!hold,true,!hold,true);shoreLock.current=hold}
     if(hold)rig.velocity.x=rig.velocity.z=0
     rig.velocity.y = flying
       ? THREE.MathUtils.damp(v.y,speed*thrust*Math.sin(elevation)*scale,10,dt)
-      : jump?9.5:drive?Math.max(-18,Math.min(v.y,car.current.speed*Math.sin(rig.grade.x)+.9)-42*dt)
+      : jump?9.5:drive?ride.current.vy
       : swimming?ascent(p.y,sea-.91,dt): diving&&!walking?Math.max(-3.2,v.y-14*dt):Math.max(-31,v.y-42*dt);
     if(flying){
       // Keep the pivot above the floor as the flight capsule tips forward.
@@ -1951,7 +1957,11 @@ function Player() {
     rig.desired.copy(p).addScaledVector(rig.lead, 0.42);
     rig.desired.y += drive?1.48:1;
     if (sitting) rig.desired.set(sitting.x, 0.86, sitting.z);
-    target.lerp(rig.desired, 1 - Math.exp(-22 * dt));
+    if(drive){
+      const y=target.y
+      target.copy(rig.desired)
+      target.y=THREE.MathUtils.damp(y,target.y,16,dt)
+    }else target.lerp(rig.desired, 1 - Math.exp(-22 * dt));
     const desired = rig.desired
       .set(
         Math.sin(cameraYaw) * flat,
@@ -2015,14 +2025,14 @@ function Player() {
           const tag=other.rigidBody?.userData as any
           if(drive&&tag?.animal){car.current.speed*=.985;return}
           if(!drive||!(tag?.tree||tag?.roadBlock||tag?.building))return
-          car.current.speed*=-.23
+          car.current.speed*=-.23;ride.current.advance=0
         }}
         colliders={false}
         position={initialPosition}
         enabledRotations={[false, false, false]}
         gravityScale={0}
-        ccd
-        linearDamping={0.3}
+        ccd={!drive}
+        linearDamping={drive?0:0.3}
         mass={1}
       >
         {drive?<CarColliders/>:<CapsuleCollider

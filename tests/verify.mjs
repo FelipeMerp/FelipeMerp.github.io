@@ -3,7 +3,7 @@ import {strict as assert} from 'node:assert'
 import {readFileSync} from 'node:fs'
 import {createRequire} from 'node:module'
 const load=createRequire(import.meta.url)
-const result=await build({stdin:{contents:'export * from "./src/store";export * from "./src/challenges";export * from "./src/Ocean";export * from "./src/coast";export * from "./src/swim";export * from "./src/Music";export * from "./src/habitat"',resolveDir:process.cwd()},bundle:true,external:['react','three'],write:false,platform:'node',format:'cjs'})
+const result=await build({stdin:{contents:'export * from "./src/store";export * from "./src/challenges";export * from "./src/Ocean";export * from "./src/coast";export * from "./src/swim";export * from "./src/drive";export * from "./src/Music";export * from "./src/habitat"',resolveDir:process.cwd()},bundle:true,external:['react','three'],write:false,platform:'node',format:'cjs'})
 const data=new Map()
 globalThis.localStorage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)}
 globalThis.window={setTimeout:()=>0}
@@ -134,3 +134,58 @@ assert.equal(played.at(-1).src,'/music/pirata.mp3')
 assert.equal(played.at(-1).loop,true)
 stop()
 console.log('Speed cycles, NPC clearance and audio transitions OK')
+const {driveStep,suspension}=restore()
+delete globalThis.window;delete globalThis.document
+const R=(await import('@dimforge/rapier3d-compat')).default
+await R.init()
+function course(depth,grade,throttle=31){
+ const world=new R.World({x:0,y:0,z:0})
+ const geometry=[],indices=[]
+ for(let i=0;i<=200;i++){
+  const z=40-i*.75,y=depth+grade*Math.max(0,Math.min(16,25-z))
+  geometry.push(-6,y,z,6,y,z)
+  const j=2*i
+  if(i)indices.push(j-2,j-1,j,j,j-1,j+1)
+ }
+ world.createCollider(R.ColliderDesc.trimesh(new Float32Array(geometry),new Uint32Array(indices)).setFriction(0))
+ const rb=world.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(0,depth+.045,35).lockRotations().setCcdEnabled(false))
+ for(const x of [-.73,.73])for(const z of [-1.39,1.61])
+  world.createCollider(R.ColliderDesc.ball(.34).setTranslation(x,.345,z).setFriction(0),rb)
+ world.createCollider(R.ColliderDesc.roundCuboid(.97,.337,2.43,.09).setTranslation(0,.59,.05).setFriction(0),rb)
+ world.step()
+ let lastZ=35,minTravel=Infinity,launches=0,lift=0,air=0,min=Infinity,landed=false,maxDelta=0,prev=0
+ const r=suspension()
+ for(let i=0;i<240;i++){
+  const p=rb.translation(),v=rb.linvel()
+  if(p.z< -75)break
+  const probe=(x,z)=>{
+    const hit=world.castRay(new R.Ray({x,y:p.y+2.7,z},{x:0,y:-1,z:0}),6,true,R.QueryFilterFlags.ONLY_FIXED)
+    return hit?p.y+2.7-hit.timeOfImpact:depth+16*grade
+  }
+  if(i>2)minTravel=Math.min(minTravel,(lastZ-p.z)*60)
+  lastZ=p.z
+  const wasAir=r.air
+  driveStep(r,p,v,0,throttle,1/60,probe)
+  const a=r.pitch/2
+  rb.setRotation({x:Math.sin(a),y:0,z:0,w:Math.cos(a)},true)
+  rb.setLinvel({x:0,y:r.vy,z:-r.advance},true)
+  if(!wasAir&&r.air)launches++
+  if(r.air)air++
+  if(air&&!r.air)landed=true
+  if(p.z<9)lift=Math.max(lift,p.y-depth-16*grade)
+  if(i>2)min=Math.min(min,-v.z)
+  maxDelta=Math.max(maxDelta,Math.abs(prev-r.pitch));prev=r.pitch
+  world.step()
+ }
+ world.free()
+ return {depth,grade,lift,air,min,landed,maxDelta,minTravel,launches}
+}
+const road=course(-12,0),dry=course(0,.15),wet=course(-12,.15)
+console.log(road,dry,wet)
+assert.ok(road.minTravel>30.9&&road.launches===0)
+for(const result of [dry,wet]){
+ assert.equal(result.launches,1)
+ assert.ok(result.landed&&result.minTravel>27&&result.lift>.4&&result.maxDelta<.04)
+}
+assert.ok(wet.air>dry.air)
+console.log('Vehicle movement and ramp landings OK')

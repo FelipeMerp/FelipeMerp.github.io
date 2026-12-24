@@ -79,7 +79,7 @@ export function Landscape() {
   useFrame(({clock,camera})=>{u.time.value=clock.elapsedTime;u.submerged.value=T.MathUtils.smoothstep(-observer.y,1.75,3.8)})
   return (
     <>
-      <RigidBody type="fixed" colliders={false}>
+      <RigidBody type="fixed" colliders={false} userData={{ground:true}}>
         <TrimeshCollider
           args={[
             g.attributes.position.array as Float32Array,

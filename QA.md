@@ -31,3 +31,7 @@ Corrección de instalación en GitHub Pages. Se consultó el metadato `dist.inte
 - SHA-512 oficial comprobado: `1BrrmTu0TWfOP1riA8uakjFc9bpIUGzVKETsOtzY39pPga8zELGDl8eu1Dx7/gjM5CAz14UknsUMpBO8L+YntQ==`
 
 Node 22.24.0, instalación desde una caché vacía, pruebas automáticas y compilación de producción realizadas localmente. La corrección no altera el estado persistido ni los recursos. Se conserva el YAML actualizado por Felipe en su repositorio. La publicación en GitHub Actions aún debe ejecutarse allí.
+
+## RC.5 · Pruebas de conducción
+
+npm test incluye una simulación con Rapier a 60 pasos por segundo. Mide el desplazamiento real del vehículo con mega turbo en una recta sumergida y en dos rampas del 15 %, una en seco y otra sumergida. Comprueba el número de despegues, la diferencia de tiempo en el aire y el aterrizaje. Son pistas sintéticas. Queda por probar el recorrido completo en cada isla, incluidos los cambios de vehículo y las colisiones con obstáculos en pendientes.
