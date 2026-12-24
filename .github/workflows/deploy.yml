@@ -1,3 +1,4 @@
+
 name: Publicar en GitHub Pages
 
 on:
@@ -20,17 +21,24 @@ jobs:
     steps:
       - name: Descargar código
         uses: actions/checkout@v4
+
       - name: Configurar Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
-          cache: 'npm'
+          node-version: '22'
+
+      - name: Limpiar caché de npm
+        run: npm cache clean --force
+
       - name: Instalar dependencias
         run: npm ci
+
       - name: Compilar proyecto
         run: npm run build
+
       - name: Configurar Pages
         uses: actions/configure-pages@v5
+
       - name: Subir carpeta dist
         uses: actions/upload-pages-artifact@v3
         with:
