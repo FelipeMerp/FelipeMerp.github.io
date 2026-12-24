@@ -1,4 +1,4 @@
-# Felipe’s Archipelago · v1.0.0-rc.4
+# Felipe’s Archipelago · v1.0.0-rc.4.1
 
 Usa Node 22.12 o posterior. Extrae el ZIP en una carpeta nueva. Desde la carpeta donde está package.json ejecuta:
 
@@ -43,3 +43,7 @@ El ovni usa las superficies del modelo para las colisiones. Las tres casas subma
 Con el traje normal a pie, R alterna entre caminar y correr. Con los otros cinco trajes y al conducir, R recorre tres modos (normal, rápido y mega turbo). El tercero se mantiene sin sujetar la tecla. El vuelo también admite las tres velocidades.
 
 Cada vez que te equipas como héroe o alien se reproduce su pista una vez. Al terminar vuelve la música normal en bucle sin cambiar el traje. Los peatones se apartan del vehículo buscando espacio libre fuera de los edificios. La casa de Calamardo utiliza el relieve del modelo para la colisión del tejado. El logro UN BALLENATO DESESPERADO conserva su clave de guardado.
+
+## Corrección de despliegue RC.4.1
+
+Se ha regenerado el bloqueo de la dependencia @rolldown/pluginutils a partir del registro oficial. Usa Node.js 22 (22.12 o posterior) y npm ci. Si ya tienes la RC.4 en GitHub, únicamente necesitas actualizar package.json, package-lock.json y src/App.tsx para esta corrección. README.md y QA.md documentan la revisión. Mantén tu workflow actual con Node.js 22 y conserva .github.

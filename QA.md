@@ -22,3 +22,12 @@ Se compararon 151 impactos verticales sobre la parte superior del ovni por encim
 ## Regresión de la RC.4
 
 Se contrastaron 51 impactos de Rapier con la superficie superior visible de la casa de Calamardo. Las pruebas automáticas ejercitan los ciclos de velocidad, la selección de destinos laterales con obstáculos y la reproducción con un doble de Audio, incluido un final de pista que llega después de cambiar de traje. Conviene comprobar el sonido y conducir en las cinco islas en hardware real.
+
+## Regresión de la RC.4.1
+
+Corrección de instalación en GitHub Pages. Se consultó el metadato `dist.integrity` de `@rolldown/pluginutils@1.0.0-rc.4` directamente en https://registry.npmjs.org/ y se descargó el tarball oficial (6216 bytes). Su SHA-512 coincide con el metadato del registro y con el hash que GitHub Actions recibía. Se regeneró mediante npm la entrada de bloqueo conservando las versiones de todas las dependencias.
+
+- SHA-512 anterior: `eybk3TjzzzV97Dlj5c+XrBFW57eTNhzod66y9HrBlzJ6NsCrWCp/2kaPS3K9wJmurBC0Tdw4yPjXKZqlznim3Q==`
+- SHA-512 oficial comprobado: `1BrrmTu0TWfOP1riA8uakjFc9bpIUGzVKETsOtzY39pPga8zELGDl8eu1Dx7/gjM5CAz14UknsUMpBO8L+YntQ==`
+
+Node 22.24.0, instalación desde una caché vacía, pruebas automáticas y compilación de producción realizadas localmente. La corrección no altera el estado persistido ni los recursos. Se conserva el YAML actualizado por Felipe en su repositorio. La publicación en GitHub Actions aún debe ejecutarse allí.
