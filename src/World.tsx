@@ -1,4 +1,4 @@
-import {driveStep,suspension} from './drive'
+import {driveStep,suspension,steer,traction} from './drive'
 import {useFootprint,sidestep,outdoors} from "./habitat"
 import {ascent,swimPitch} from './swim'
 import {observer} from './Contact'
@@ -1684,12 +1684,12 @@ function Player() {
       ((rig.step.z * cs - rig.step.x * sn) * speed - rig.velocity.z) * alpha;
     if(drive){
       const carState=car.current
-      if(!ride.current.air)carState.speed=THREE.MathUtils.damp(carState.speed,-z*(stateNow.turbo===2?31:stateNow.turbo?19:11),z?4:8,dt)
-      if(x&&!ride.current.air){
-        const proposed=carState.yaw-x*dt*1.85*(carState.speed<-.5?-1:1)
+      carState.speed=traction(carState.speed,-z*(stateNow.turbo===2?31:stateNow.turbo?19:11),ride.current.air,dt)
+      if(x){
+        const proposed=steer(carState.yaw,x,carState.speed,ride.current.air,dt)
         const q=rig.rotation.setFromEuler(rig.turn.set(rig.grade.x,proposed,rig.grade.z,'YXZ'))
         const center=rig.step.set(0,.61,.05).applyQuaternion(q).add(p)
-        const blocked=world.intersectionWithShape(center,q,rig.clearance,rapier.QueryFilterFlags.ONLY_FIXED,undefined,undefined,undefined,c=>!(c.parent()?.userData as any)?.hill)
+        const blocked=world.intersectionWithShape(center,q,rig.clearance,rapier.QueryFilterFlags.ONLY_FIXED,undefined,undefined,undefined,c=>{const tag=c.parent()?.userData as any;return !(tag?.hill||tag?.ground)})
         if(!blocked)carState.yaw=proposed
       }
       const sample=(x:number,z:number)=>{

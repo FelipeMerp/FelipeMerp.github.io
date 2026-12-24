@@ -199,3 +199,27 @@ canvas{cursor:grab;touch-action:none}canvas:active{cursor:grabbing}.code-board{w
 .kit .available .dress-btn{text-decoration:underline;text-underline-offset:4px}
 .dress-note{font:500 14px/1.45 Inter,system-ui;color:#b1e6db}
 .controls-hint .boost-on{color:#69ffd1}
+
+/* Mobile CV navigation stays outside the animated content panel. */
+.phone-cv{scroll-padding-top:calc(var(--cv-nav,110px) + 10px)}
+.phone-cv > .cv-tabs{
+ position:sticky;top:0;z-index:20;margin:0 auto;max-width:900px;
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;
+ padding:calc(5px + env(safe-area-inset-top)) 6px 5px;
+ background:#08191f;box-shadow:0 1px 0 #305057,0 6px 18px #00111538
+}
+.phone-cv > .cv-tabs button{
+ min-width:0;min-height:31px;padding:4px 1px;white-space:normal;
+ font:600 clamp(11px,3.2vw,13px)/1.2 system-ui,sans-serif;
+ background:transparent;border:0;border-radius:6px;color:#bed3d9;
+ text-transform:none;letter-spacing:0;overflow-wrap:anywhere
+}
+.phone-cv > .cv-tabs button::first-letter{text-transform:uppercase}
+.phone-cv > .cv-tabs button.active{background:#83f6cc;color:#06251f;font-weight:750}
+.phone-cv > .cv-tabs button:focus-visible{outline:2px solid white;outline-offset:-2px}
+.phone-cv #cv-CONTACT{min-height:calc(100dvh - var(--cv-nav,110px) - 114px)}
+@media(min-width:540px){
+ .phone-cv > .cv-tabs{display:flex;justify-content:center;flex-wrap:wrap}
+ .phone-cv > .cv-tabs button{flex:1 0 18%;min-height:35px}
+}
+@media(min-width:880px){.phone-cv > .cv-tabs button{flex:1 0 auto;padding-inline:5px}}

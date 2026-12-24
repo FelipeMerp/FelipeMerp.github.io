@@ -35,3 +35,7 @@ Node 22.24.0, instalación desde una caché vacía, pruebas automáticas y compi
 ## RC.5 · Pruebas de conducción
 
 npm test incluye una simulación con Rapier a 60 pasos por segundo. Mide el desplazamiento real del vehículo con mega turbo en una recta sumergida y en dos rampas del 15 %, una en seco y otra sumergida. Comprueba el número de despegues, la diferencia de tiempo en el aire y el aterrizaje. Son pistas sintéticas. Queda por probar el recorrido completo en cada isla, incluidos los cambios de vehículo y las colisiones con obstáculos en pendientes.
+
+## RC.6
+
+La prueba de rampas del 15 % comprueba que el vehículo despega una vez y aterriza en menos de medio segundo. También se comprueban giros en ambos sentidos, frenado en el aire y pendientes submarinas del 8 % y del 35 %. Las simulaciones no cubren todos los accidentes del terreno de cada isla.

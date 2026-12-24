@@ -22,7 +22,7 @@ export function QuickCV({mobile=false,close,contact=false}:{mobile?:boolean;clos
     window.addEventListener('keydown',keys,true)
     return ()=>{window.removeEventListener('keydown',keys,true);if(prev instanceof HTMLElement)prev.focus()}
   },[mobile])
-  const [tab, setTab] = useState(contact?"CONTACT":"PROFILE");
+  const [tab, setTab] = useState(mobile?"":contact?"CONTACT":"PROFILE");
   const tabs = [
     "PROFILE",
     "EXPERIENCE",
@@ -32,8 +32,45 @@ export function QuickCV({mobile=false,close,contact=false}:{mobile?:boolean;clos
     "LANGUAGES",
     "COURSES","VOLUNTEERING","CONTACT",
   ];
+  const bar=useRef<HTMLElement>(null)
+  useEffect(()=>{
+    const scroller=pane.current,nav=bar.current
+    if(!mobile||!scroller||!nav)return
+    const sections=Array.from(scroller.querySelectorAll<HTMLElement>('[id^="cv-"]'))
+    const update=()=>{
+      setUp(scroller.scrollTop>260)
+      const marker=nav.getBoundingClientRect().bottom+24
+      let current=""
+      for(const section of sections){
+        if(section.getBoundingClientRect().top>marker)break
+        current=section.id.slice(3)
+      }
+      if(scroller.scrollHeight-scroller.clientHeight-scroller.scrollTop<2)current="CONTACT"
+      setTab(current)
+    }
+    const resize=()=>{
+      scroller.style.setProperty("--cv-nav",nav.offsetHeight+"px")
+      update()
+    }
+    const observer=new ResizeObserver(resize)
+    observer.observe(nav)
+    observer.observe(scroller)
+    observer.observe(scroller.querySelector(".cv-panel")!)
+    scroller.addEventListener("scroll",update,{passive:true})
+    resize()
+    return ()=>{observer.disconnect();scroller.removeEventListener("scroll",update)}
+  },[mobile,es])
+  const navigation=<nav className="cv-tabs" ref={bar} aria-label={tr("CV sections")}>
+    {tabs.map(x=><button key={x} className={tab===x?"active":""}
+      aria-current={mobile&&tab===x?"location":undefined}
+      onClick={()=>{
+        if(!mobile){setTab(x);return}
+        document.getElementById("cv-"+x)?.scrollIntoView({block:"start",behavior:"instant"})
+      }}>{mobile?(x==="COURSES"?(es?"Cursos":"Courses"):tr(x).toLowerCase()):tr(x)}</button>)}
+  </nav>
   return (
-    <div ref={pane} tabIndex={-1} onScroll={e=>{if(mobile)setUp(e.currentTarget.scrollTop>260)}} className={mobile?"phone-cv":"overlay"} onClick={e=>{if(!mobile&&e.target===e.currentTarget)close?.()}}>
+    <div ref={pane} tabIndex={-1} className={mobile?"phone-cv":"overlay"} onClick={e=>{if(!mobile&&e.target===e.currentTarget)close?.()}}>
+      {mobile&&navigation}
       <section
         className="panel cv-panel rc-cv"
         role={mobile?"main":"dialog"}
@@ -57,17 +94,7 @@ export function QuickCV({mobile=false,close,contact=false}:{mobile?:boolean;clos
           </svg>
           <span>{tr("Explore the interactive 3D world on a PC with a keyboard and mouse.")}</span>
         </aside>}
-        <nav className="cv-tabs" aria-label={tr("CV sections")}>
-          {tabs.map((x) => (
-            <button
-              key={x}
-              className={tab === x ? "active" : ""}
-              onClick={() => {setTab(x);if(mobile)document.getElementById("cv-"+x)?.scrollIntoView({block:"start"})}}
-            >
-              {tr(x)}
-            </button>
-          ))}
-        </nav>
+        {!mobile&&navigation}
         {(mobile||tab === "PROFILE") && (
           <div id="cv-PROFILE" className="cv-story">
             <h3>{tr("BUILD. LEARN. TEACH.")}</h3>
@@ -141,7 +168,7 @@ export function QuickCV({mobile=false,close,contact=false}:{mobile?:boolean;clos
       </section>
       {mobile&&up&&<button className="to-top" aria-label={es?'Volver arriba':'Back to top'} onClick={()=>{
         pane.current?.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
-        pane.current?.focus({preventScroll:true});setTab('PROFILE')
+        pane.current?.focus({preventScroll:true})
       }}><svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>}
     </div>
   );

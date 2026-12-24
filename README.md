@@ -1,4 +1,4 @@
-# Felipe’s Archipelago · v1.0.0-rc.5
+# Felipe’s Archipelago · v1.0.0-rc.6
 
 Usa Node 22.12 o posterior. Extrae el ZIP en una carpeta nueva. Desde la carpeta donde está package.json ejecuta:
 
@@ -50,4 +50,8 @@ Se ha regenerado el bloqueo de la dependencia @rolldown/pluginutils a partir del
 
 ## RC.5 · Conducción
 
-Los dos vehículos usan apoyo en cuatro puntos, anticipación de pendiente y suspensión amortiguada. En una rampa con velocidad suficiente, el coche conserva el impulso al coronar. Mientras está en el aire no hay tracción ni dirección hasta recuperar el apoyo. La gravedad del vehículo pasa gradualmente de 9,81 en aire a 6,5 bajo el agua. La velocidad objetivo del mega turbo permanece en 31 unidades por segundo. El control de aceleración con R se mantiene.
+Los dos vehículos usan apoyo en cuatro puntos, anticipación de pendiente y suspensión amortiguada. En una rampa con velocidad suficiente, el coche conserva el impulso al coronar. La RC.6 reduce el tiempo en el aire y permite corregir el rumbo y frenar durante el salto. La velocidad objetivo del mega turbo permanece en 31 unidades por segundo. El control de aceleración con R se mantiene.
+
+## RC.6
+
+En el aire, usa A o D para girar y la dirección contraria al avance para frenar. El coche se mantiene más cerca del terreno y cae algo más despacio en el agua. La cabecera del CV móvil permite saltar entre las nueve secciones e indica la sección actual al desplazarte.

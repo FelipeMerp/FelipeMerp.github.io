@@ -185,7 +185,20 @@ console.log(road,dry,wet)
 assert.ok(road.minTravel>30.9&&road.launches===0)
 for(const result of [dry,wet]){
  assert.equal(result.launches,1)
- assert.ok(result.landed&&result.minTravel>27&&result.lift>.4&&result.maxDelta<.04)
+ assert.ok(result.landed&&result.minTravel>27&&result.lift>.1&&result.lift<.4&&result.air<30&&result.maxDelta<.04)
 }
 assert.ok(wet.air>dry.air)
 console.log('Vehicle movement and ramp landings OK')
+const {steer,traction}=restore()
+for(const sign of [-1,1]){
+ const r=suspension()
+ r.air=true;r.advance=31
+ const yaw=steer(0,sign,31,true,1/60)
+ const speed=traction(31,-31,true,1/60)
+ assert.ok(speed<31&&yaw*sign<0)
+ driveStep(r,{x:0,y:.5,z:0},{x:0,y:0,z:-31},yaw,speed,1/60,()=>0)
+ assert.ok(r.air&&-Math.sin(yaw)*r.advance*sign>0&&r.advance<31)
+}
+assert.equal(course(-12,.08).launches,0)
+assert.ok(course(-12,.35).launches<=1)
+console.log('Air steering, braking and short hops OK')
