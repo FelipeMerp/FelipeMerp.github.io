@@ -1,4 +1,4 @@
-# Felipe’s Archipelago · v1.0.0-rc.3
+# Felipe’s Archipelago · v1.0.0-rc.4
 
 Usa Node 22.12 o posterior. Extrae el ZIP en una carpeta nueva. Desde la carpeta donde está package.json ejecuta:
 
@@ -15,7 +15,7 @@ Para generar la web estática ejecuta `npm run build` y para probarla localmente
 - `/?cv=1&lang=es` y `/?cv=1&lang=en` cargan el CV sin Three.js ni audio. En móvil y tablet se usa la vista de CV por defecto. La flecha aparece después de desplazarse 260 px.
 - Los PDF de dos páginas están en public. El CV web incluye más formación y los detalles de cada curso.
 - En PC, K abre habilidades, progreso, logros y trajes. M abre el mapa. El minimapa mantiene el norte arriba. El triángulo indica el rumbo, el punto coral indica el vehículo, el turquesa indica el acceso y el dorado indica secretos resueltos.
-- WASD para moverse, R para activar o desactivar la carrera o el turbo, E para interactuar. Espacio salta, asciende al nadar o conmuta el vuelo del héroe. El modo estatua no salta. Arrastra para girar la cámara y usa la rueda para acercarla.
+- WASD para moverse, R para cambiar de velocidad, E para interactuar. Espacio salta, asciende al nadar o conmuta el vuelo del héroe. El modo estatua no salta. Arrastra para girar la cámara y usa la rueda para acercarla.
 - El progreso global cuenta los logros del catálogo sin duplicar los trajes e islas que también tienen logro. El cierre narrativo se activa al completar el modo docente. Los retos pueden repetirse.
 
 ## Publicación
@@ -37,3 +37,9 @@ La posición del minimapa se actualiza aunque se reinicie el reloj de renderizad
 ## Cambios de la RC.3
 
 El ovni usa las superficies del modelo para las colisiones. Las tres casas submarinas comparten un terreno plano. El logro «Un ballenato desesperado» conserva su identificador de guardado. Dentro del Mustang y del Boatmobile tienes aire ilimitado con cualquier traje. Al bajar, recuperas las reglas de respiración de tu traje con la reserva llena.
+
+## Cambios de la RC.4
+
+Con el traje normal a pie, R alterna entre caminar y correr. Con los otros cinco trajes y al conducir, R recorre tres modos (normal, rápido y mega turbo). El tercero se mantiene sin sujetar la tecla. El vuelo también admite las tres velocidades.
+
+Cada vez que te equipas como héroe o alien se reproduce su pista una vez. Al terminar vuelve la música normal en bucle sin cambiar el traje. Los peatones se apartan del vehículo buscando espacio libre fuera de los edificios. La casa de Calamardo utiliza el relieve del modelo para la colisión del tejado. El logro UN BALLENATO DESESPERADO conserva su clave de guardado.

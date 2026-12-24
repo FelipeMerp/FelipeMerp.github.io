@@ -29,22 +29,37 @@ export function desktopMusic(){
   const p=players.get(current)
   if(p?.audio.paused)p.audio.play().catch(()=>{})
  }
- function sync(){
-  const g=useGame.getState(),next=g.started?g.outfit:undefined
+ let selected:Outfit|undefined
+ function switchTrack(next:Outfit|undefined){
+  // A short-lived theme belongs to exactly one outfit selection.
+  if(current==='Hero'||current==='Alien'){
+   const old=players.get(current)
+   if(old){old.audio.onended=null;old.audio.pause();players.delete(current)}
+  }
   if(current===next)return
   current=next
   if(next&&!players.has(next)){
    const audio=new Audio('/music/'+tracks[next][0]+'.mp3')
-   audio.loop=true;audio.volume=0;players.set(next,{audio,weight:0})
+   audio.loop=next!=='Hero'&&next!=='Alien'
+   if(!audio.loop)audio.onended=()=>{
+    if(selected===next&&players.get(next)?.audio===audio)switchTrack('Normal')
+   }
+   audio.volume=0;players.set(next,{audio,weight:0})
   }
   play()
   if(!frame){last=performance.now();frame=requestAnimationFrame(tick)}
+ }
+ function sync(){
+  const g=useGame.getState(),next=g.started?g.outfit:undefined
+  if(selected===next)return
+  selected=next
+  switchTrack(next)
  }
  function visible(){if(document.hidden)players.forEach(v=>v.audio.pause());else play()}
  const off=useGame.subscribe(sync)
  addEventListener('felipe-audio-change',volume);addEventListener('pointerdown',play);addEventListener('keydown',play)
  document.addEventListener('visibilitychange',visible);sync()
- return ()=>{off();cancelAnimationFrame(frame);players.forEach(v=>v.audio.pause())
+ return ()=>{off();cancelAnimationFrame(frame);players.forEach(v=>{v.audio.onended=null;v.audio.pause()})
  removeEventListener('felipe-audio-change',volume);removeEventListener('pointerdown',play);removeEventListener('keydown',play)
  document.removeEventListener('visibilitychange',visible)}
 }

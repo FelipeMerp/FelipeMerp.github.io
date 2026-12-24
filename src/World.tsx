@@ -1,4 +1,4 @@
-import {useFootprint} from "./habitat"
+import {useFootprint,sidestep,outdoors} from "./habitat"
 import {ascent,swimPitch} from './swim'
 import {observer} from './Contact'
 import {draw} from "./challenges"
@@ -276,6 +276,8 @@ function Generator() {
   );
 }
 
+const pedestrians=new Set<(x:number,y:number,z:number,yaw:number)=>void>()
+const reserved=new Set<[number,number,number]>()
 function NPC({
   position,
   name,
@@ -296,9 +298,37 @@ function NPC({
     "Student Don José",
     "Student Grandma",
   ].indexOf(name);
+  const {world,rapier}=useRapier()
+  const [hx,hy,hz]=position
+  const [spot,setSpot]=useState(position)
+  useEffect(()=>{
+    let here:[number,number,number]=[hx,hy,hz]
+    reserved.add(here)
+    const shape=new rapier.Cuboid(.49,.9,.49)
+    const clear=(x:number,z:number)=>{
+      for(const other of reserved)if(other!==here&&Math.hypot(other[0]-x,other[2]-z)<1.5)return false
+      return world.intersectionWithShape({x,y:1.13,z},{x:0,y:0,z:0,w:1},shape)==null
+    }
+    const relocate=(target:[number,number,number])=>{
+      reserved.delete(here);here=target;reserved.add(here);setSpot(here)
+    }
+    const avoid=(cx:number,cy:number,cz:number,yaw:number)=>{
+      const dx=here[0]-cx,dz=here[2]-cz
+      if(Math.abs(cy-hy)>2.3)return
+      if(Math.hypot(dx,dz)<4.2&&Math.abs(dx*Math.cos(yaw)-dz*Math.sin(yaw))<2.1){
+        const safe=sidestep(here[0],here[2],cx,cz,yaw,clear)
+        if(safe)relocate(safe)
+      }else if((here[0]!==hx||here[2]!==hz)&&Math.hypot(cx-hx,cz-hz)>9&&outdoors(hx,hz)&&clear(hx,hz)){
+        relocate([hx,hy,hz])
+      }
+    }
+    pedestrians.add(avoid)
+    return ()=>{pedestrians.delete(avoid);reserved.delete(here)}
+  },[world,rapier,hx,hy,hz])
   return (
     <Interactable
-      position={position}
+      key={spot.join(',')}
+      position={spot}
       collider={[0.33, 1, 0.23]}
       colliderY={1}
       label={`TALK · ${name}`}
@@ -1556,7 +1586,8 @@ function Player() {
     rb.setAngvel({x:0,y:0,z:0},true)
     const {x,y,z}=placement.current
     useGame.getState().setPlayerPosition([x,y,z])
-    useGame.setState({driving:enter,prompt:enter?"EXIT MUSTANG":null})
+    const g=useGame.getState()
+    useGame.setState({driving:enter,turbo:enter?0:g.outfit==="Normal"?0:g.turbo,prompt:enter?"EXIT MUSTANG":null})
   }
   useEffect(()=>{const exit=()=>changeCar(false);window.addEventListener("leave-car",exit);return()=>window.removeEventListener("leave-car",exit)},[drive,zone])
   useEffect(() => {
@@ -1641,7 +1672,7 @@ function Player() {
     const thrust=z>0||stateNow.mapOpen||stateNow.skillsOpen||stateNow.quickCv?0:1
     const scale=1/Math.hypot(1,x)
     if(flying)rig.step.set(x*scale,0,-thrust*Math.cos(elevation)*scale)
-    const speed=flying?(stateNow.turbo?36:17):(stateNow.turbo?8.2:4.9)*(p.y<sea?.77:1)
+    const speed=flying?(stateNow.turbo===2?60:stateNow.turbo?36:17):(stateNow.turbo===2?14:stateNow.turbo?8.2:4.9)*(p.y<sea?.77:1)
     const alpha = 1 - Math.exp(-(flying?9:x || z ? 19 : 26) * dt);
     rig.velocity.x +=
       ((rig.step.x * cs + rig.step.z * sn) * speed - rig.velocity.x) * alpha;
@@ -1649,7 +1680,7 @@ function Player() {
       ((rig.step.z * cs - rig.step.x * sn) * speed - rig.velocity.z) * alpha;
     if(drive){
       const carState=car.current
-      carState.speed=THREE.MathUtils.damp(carState.speed,-z*(stateNow.turbo?19:11),z?4:8,dt)
+      carState.speed=THREE.MathUtils.damp(carState.speed,-z*(stateNow.turbo===2?31:stateNow.turbo?19:11),z?4:8,dt)
       if(x){
         const proposed=carState.yaw-x*dt*1.85*(carState.speed<-.5?-1:1)
         const q=rig.rotation.setFromEuler(rig.turn.set(rig.grade.x,proposed,rig.grade.z,'YXZ'))
@@ -1667,6 +1698,7 @@ function Player() {
       rig.grade.z+=(slope.z-rig.grade.z)*kSlope
       rig.grade.y=carState.yaw
       rb.setRotation(rig.rotation.setFromEuler(rig.grade),true)
+      for(const avoid of pedestrians)avoid(p.x,p.y,p.z,carState.yaw)
       const advance=carState.speed*Math.cos(rig.grade.x)
       rig.velocity.x=-Math.sin(carState.yaw)*advance
       rig.velocity.z=-Math.cos(carState.yaw)*advance

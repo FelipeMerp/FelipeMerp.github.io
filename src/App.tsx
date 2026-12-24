@@ -22,7 +22,7 @@ import {
   useRef,
   useState,
 } from "react";
-import {sceneReady,needsAir,hasOutfit,walksUnderwater,type Outfit} from "./store"
+import {nextSpeed,sceneReady,needsAir,hasOutfit,walksUnderwater,type Outfit} from "./store"
 import { Canvas,useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { KeyboardControls } from "@react-three/drei";
@@ -217,7 +217,7 @@ function MapPanel() {
         <button className="close" aria-label={tr("Close")} onClick={close}>
           ×
         </button>
-        <div className="eyebrow">{tr("WORLD MAP / v1.0.0-rc.3 · FAST TRAVEL")}</div>
+        <div className="eyebrow">{tr("WORLD MAP / v1.0.0-rc.4 · FAST TRAVEL")}</div>
         <h2>{tr("Career Island")}</h2>
         <div className="timeline-map">
           {items.map(([z, icon, title, sub, ok], i) => (
@@ -265,7 +265,7 @@ function HUD() {
   const scenic = useGame((s) => !!s.seat || s.playerPosition[1] > 20);
   const stone=useGame(s=>s.outfit==="Statue"),walker=useGame(s=>walksUnderwater(s.outfit))
   const flight = useGame((s) => s.wearSuit && s.unlocked.includes("BRISTOL: Telephone box"));
-  const speedLabel=(driving||flight?'Turbo':es?'Correr':'Run')+' · '+(es?(turbo?'SÍ':'NO'):(turbo?'ON':'OFF'))
+  const speedLabel=turbo===2?"MEGA TURBO":(driving||flight?'Turbo':es?'Correr':'Run')+' · '+(es?(turbo?'SÍ':'NO'):(turbo?'ON':'OFF'))
   const cv = useGame((s) => s.toggleCv),
     map = useGame((s) => s.toggleMap),
     skills = useGame((s) => s.toggleSkills),
@@ -307,7 +307,7 @@ function HUD() {
          !g.challenge&&!g.pet&&!g.seat&&!g.cinematic&&!g.skillsOpen&&!g.mapOpen&&
          !(e.target as HTMLElement)?.closest?.("select,textarea,input,dialog,[contenteditable=true]")){
         e.preventDefault()
-        useGame.setState({turbo:!g.turbo})
+        useGame.setState({turbo:nextSpeed(g)})
         return
       }
       if(e.code==="Escape"&&!document.querySelector("dialog[open]")){if(g.skillsOpen)skills();if(g.mapOpen)map()}
@@ -356,7 +356,7 @@ function HUD() {
     <>
       <header className={"hud " + (!active ? "hud-idle" : "")}>
         <div className="brand">{tr("Felipe's")}<span>{tr(" Archipelago")}</span>
-          <small>{tr("v1.0.0-rc.3")}</small>
+          <small>{tr("v1.0.0-rc.4")}</small>
         </div>
         <div className="hud-actions">
           <button onClick={map}>{tr("MAP [M]")}</button>

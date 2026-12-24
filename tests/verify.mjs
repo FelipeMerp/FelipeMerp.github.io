@@ -3,7 +3,7 @@ import {strict as assert} from 'node:assert'
 import {readFileSync} from 'node:fs'
 import {createRequire} from 'node:module'
 const load=createRequire(import.meta.url)
-const result=await build({stdin:{contents:'export * from "./src/store";export * from "./src/challenges";export * from "./src/Ocean";export * from "./src/coast";export * from "./src/swim"',resolveDir:process.cwd()},bundle:true,external:['react','three'],write:false,platform:'node',format:'cjs'})
+const result=await build({stdin:{contents:'export * from "./src/store";export * from "./src/challenges";export * from "./src/Ocean";export * from "./src/coast";export * from "./src/swim";export * from "./src/Music";export * from "./src/habitat"',resolveDir:process.cwd()},bundle:true,external:['react','three'],write:false,platform:'node',format:'cjs'})
 const data=new Map()
 globalThis.localStorage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)}
 globalThis.window={setTimeout:()=>0}
@@ -82,5 +82,55 @@ for(const outfit of ['Normal','Pirate','Hero','Alien','Skeleton','Statue']){
 for(const [x,z] of [[74,43],[79,34],[69,52]])
  for(let dx=-6;dx<=6;dx++)for(let dz=-6;dz<=6;dz++)
    assert.equal(coast(x+dx,z+dz).y,-14.55)
-assert.equal(JSON.parse(readFileSync('src/es.json','utf8'))['OCEAN: Whale song'],'Un ballenato desesperado')
+assert.equal(JSON.parse(readFileSync('src/es.json','utf8'))['OCEAN: Whale song'],'UN BALLENATO DESESPERADO')
 console.log('Air in both vehicle forms, three level house lots and saved whale award key OK')
+const {nextSpeed,desktopMusic,useGame:game,sidestep}=restore()
+for(const outfit of ['Normal','Hero','Alien','Pirate','Statue','Skeleton'])for(const driving of [false,true]){
+ let turbo=0
+ for(const expected of driving||outfit!=='Normal'?[1,2,0]:[1,0]){
+   turbo=nextSpeed({turbo,driving,outfit})
+   assert.equal(turbo,expected)
+ }
+}
+for(let i=0;i<36;i++){
+ const yaw=i*Math.PI/18
+ const v=sidestep(0,0,3*Math.sin(yaw),3*Math.cos(yaw),yaw,(x,z)=>x<0)
+ assert.ok(v&&v[0]<0&&Math.abs(v[0]*Math.cos(yaw)-v[2]*Math.sin(yaw))>=3.15)
+}
+globalThis.addEventListener=globalThis.removeEventListener=globalThis.cancelAnimationFrame=()=>{}
+let frame
+globalThis.requestAnimationFrame=f=>{frame=f;return 1}
+globalThis.document={hidden:false,addEventListener,removeEventListener}
+const played=[]
+globalThis.Audio=class{
+ constructor(src){this.src=src;this.paused=true}
+ async play(){this.paused=false;played.push(this)}
+ pause(){this.paused=true}
+}
+game.setState({started:true,outfit:'Normal'})
+const stop=desktopMusic()
+frame(performance.now()+1000)
+for(const outfit of ['Hero','Alien','Hero','Alien']){
+ game.setState({outfit})
+ const track=played.at(-1)
+ assert.equal(track.loop,false)
+ assert.equal(track.src,outfit==='Hero'?'/music/superheroe.mp3':'/music/alien.mp3')
+ frame(performance.now()+1000)
+ track.onended()
+ frame(performance.now()+1000)
+ assert.equal(played.at(-1).src,"/music/normal.mp3")
+ assert.equal(played.at(-1).loop,true)
+ assert.equal(game.getState().outfit,outfit)
+ const n=played.length
+ game.setState({turbo:1})
+ assert.equal(played.length,n)
+}
+assert.ok(played[0].paused&&played[0].loop&&played[0].src==='/music/normal.mp3')
+game.setState({outfit:'Hero'})
+const late=played.at(-1).onended
+game.setState({outfit:'Pirate'})
+late()
+assert.equal(played.at(-1).src,'/music/pirata.mp3')
+assert.equal(played.at(-1).loop,true)
+stop()
+console.log('Speed cycles, NPC clearance and audio transitions OK')

@@ -5,6 +5,10 @@ export type Zone =
   "beginning" | "university" | "developer-city" | "bristol" | "academy";
 type Dialogue = { speaker: string; lines: string[] } | null;
 export type Outfit="Normal"|"Hero"|"Pirate"|"Skeleton"|"Alien"|"Statue"
+export type SpeedMode=0|1|2
+export function nextSpeed({turbo,driving,outfit}:{turbo:SpeedMode,driving:boolean,outfit:Outfit}):SpeedMode{
+  return turbo===0?1:turbo===1&&(driving||outfit!=='Normal')?2:0
+}
 export const needsAir=(o:Outfit,driving=false)=>!driving&&(o==="Normal"||o==="Pirate")
 export const statueAward="ARCADE: Thalia · Theatre masks"
 export const wreckAward="ARCADE: Shipwreck · Salvage"
@@ -24,7 +28,7 @@ type Persisted = {
   sfx?: number;
 };
 type GameState = {
-  turbo:boolean;settings:boolean;ending:boolean;
+  turbo:SpeedMode;settings:boolean;ending:boolean;
   returning:boolean;arrival:number;pet:null|{x:number,z:number,start:number,paused?:number}; driving:boolean; home:number;
   wearSuit:boolean;
   drowned:boolean;firstDrowning:()=>void;outfit:Outfit; dress:(o:Outfit)=>void;
@@ -145,14 +149,14 @@ export const useGame = create<GameState>((set, get) => ({
     const g=get()
     if(g.driving)return
     if(!hasOutfit(outfit,g))return
-    set({outfit,wearSuit:outfit==="Hero",air:needsAir(outfit)?g.air:100})
+    set({outfit,turbo:outfit==="Normal"&&g.turbo===2?1:g.turbo,wearSuit:outfit==="Hero",air:needsAir(outfit)?g.air:100})
     persist(get)
   },
   challenge: null,
   prompt: null,
   burst: 0,
   seat: null,
-  started: false,turbo:false,settings:false,ending:false,
+  started: false,turbo:0,settings:false,ending:false,
   quickCv: false,
   mapOpen: false,
   skillsOpen: false,
@@ -191,7 +195,7 @@ export const useGame = create<GameState>((set, get) => ({
     if (zone === "academy" && !g.unlocked.includes("ENGLISH MODE ACTIVATED"))
       return;
     const order=["beginning","university","developer-city","bristol","academy"]
-    set({returning:!_subtitle&&order.indexOf(zone)===order.indexOf(g.zone)-1,pet:null,driving:carry&&g.driving,seat:null,prompt:null,dialogue:null,burst:0,zone,quickCv:false,mapOpen:false,skillsOpen:false,playerPosition:[0,.1,27],edge:"",air:100})
+    set({turbo:carry?g.turbo:0,returning:!_subtitle&&order.indexOf(zone)===order.indexOf(g.zone)-1,pet:null,driving:carry&&g.driving,seat:null,prompt:null,dialogue:null,burst:0,zone,quickCv:false,mapOpen:false,skillsOpen:false,playerPosition:[0,.1,27],edge:"",air:100})
     persist(get, { zone });
 
   },
@@ -200,7 +204,7 @@ export const useGame = create<GameState>((set, get) => ({
     set({ cinematic: null });
   },
   replayCinematic: () => {
-    set({returning:false,playerPosition:[0,.1,27],arrival:get().arrival+1,driving:false,pet:null,seat:null,prompt:null,challenge:null,dialogue:null,edge:"",air:100,mapOpen:false,skillsOpen:false,quickCv:false})
+    set({turbo:0,returning:false,playerPosition:[0,.1,27],arrival:get().arrival+1,driving:false,pet:null,seat:null,prompt:null,challenge:null,dialogue:null,edge:"",air:100,mapOpen:false,skillsOpen:false,quickCv:false})
     cinema(set,get().zone,true)
   },
   setPlayerPosition: (playerPosition) => set({ playerPosition }),

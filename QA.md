@@ -18,3 +18,7 @@ En npm test se cubren la convergencia a la superficie en seis frecuencias, la al
 ## Regresión de la RC.3
 
 Se compararon 151 impactos verticales sobre la parte superior del ovni por encima del cilindro anterior, con la malla visible en Three.js y la colisión triangular en Rapier. La diferencia fue inferior a 0,001 unidades. npm test revisa el terreno de las tres casas, las reglas de oxígeno dentro y fuera del vehículo y la traducción del logro conservando la clave anterior.
+
+## Regresión de la RC.4
+
+Se contrastaron 51 impactos de Rapier con la superficie superior visible de la casa de Calamardo. Las pruebas automáticas ejercitan los ciclos de velocidad, la selección de destinos laterales con obstáculos y la reproducción con un doble de Audio, incluido un final de pista que llega después de cambiar de traje. Conviene comprobar el sonido y conducir en las cinco islas en hardware real.

@@ -121,7 +121,7 @@ function Landmark({site}:{site:typeof newSites[number]}){
    return pivot
  },[scene,size])
  const surface=useMemo(()=>{
-   if(name!=="kraken"&&name!=="ufo"&&id<23)return null
+   if(name!=="kraken"&&name!=="ufo"&&name!=="moai"&&id<23)return null
    const vertices:number[]=[],triangles:number[]=[],p=new T.Vector3()
    model.updateMatrixWorld(true)
    model.traverse(o=>{
@@ -138,7 +138,7 @@ function Landmark({site}:{site:typeof newSites[number]}){
  <RigidBody type="fixed" position={[x,y-(size>7?.28:.055),z]} userData={{roadBlock:true}} rotation={[0,([21,23,24].includes(id)?Math.atan2(-74,-43):Math.atan2(-x,-z))+(name==='thalia'?Math.PI/2:0),0]} colliders={false}>
    <primitive name={name} object={model} dispose={null}/>
    {arms.map(([x,y,z,h],i)=><CuboidCollider key={i} position={[x,y,z]} args={[.21,h,.21]} friction={0}/>)}
-   {surface?<TrimeshCollider args={surface}/>:name==='moai'?<CylinderCollider args={[3.62,2.13]} position={[0,3.62,0]}/>:
+   {surface?<TrimeshCollider args={surface}/>:
     name==='trident'?<CylinderCollider args={[2.49,.14]} position={[0,2.49,0]}/>:
     name==='thalia'?<CylinderCollider args={[2.39,.92]} position={[0,2.39,0]}/>:
     <CylinderCollider args={[1.75,3.1]} position={[0,1.75,0]}/>}
