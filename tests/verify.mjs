@@ -75,3 +75,12 @@ for(const suit of ['Hero','Statue','Alien','Pirate','Skeleton']){
  state().dress(suit);assert.equal(state().outfit,'Normal')
 }
 console.log('Swim pitch, six surface rates, level seabed and vehicle outfit restrictions OK')
+for(const outfit of ['Normal','Pirate','Hero','Alien','Skeleton','Statue']){
+ assert.equal(needsAir(outfit,true),false)
+ assert.equal(needsAir(outfit,false),['Normal','Pirate'].includes(outfit))
+}
+for(const [x,z] of [[74,43],[79,34],[69,52]])
+ for(let dx=-6;dx<=6;dx++)for(let dz=-6;dz<=6;dz++)
+   assert.equal(coast(x+dx,z+dz).y,-14.55)
+assert.equal(JSON.parse(readFileSync('src/es.json','utf8'))['OCEAN: Whale song'],'Un ballenato desesperado')
+console.log('Air in both vehicle forms, three level house lots and saved whale award key OK')

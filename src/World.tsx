@@ -1688,7 +1688,7 @@ function Player() {
     const walking=walksUnderwater(stateNow.outfit)
     const inStroke=!walking&&!drive&&!flying&&p.y<sea-.72
     const swimming=inStroke&&!suit&&k.jump&&coast(p.x,p.z).y<sea-.91
-    if(!needsAir(stateNow.outfit))breath.current=7
+    if(!needsAir(stateNow.outfit,stateNow.driving))breath.current=7
     else if(p.y>=sea-1.5)breath.current=Math.min(7,breath.current+dt*2.7)
     else if(!stateNow.mapOpen&&!stateNow.quickCv&&!stateNow.skillsOpen)breath.current=Math.max(0,breath.current-dt)
     const air=Math.ceil(100*breath.current/7)
@@ -1747,7 +1747,7 @@ function Player() {
       rb.setLinvel({x:0,y:0,z:0},true)
       return
     }
-    if(breath.current<=0&&needsAir(stateNow.outfit)){
+    if(breath.current<=0&&needsAir(stateNow.outfit,stateNow.driving)){
       const first=!ownsSkeleton(stateNow)
       if(first)stateNow.firstDrowning()
       const rescue=nearestShore(p.x,p.z,(x,y,z)=>!world.intersectionWithShape(

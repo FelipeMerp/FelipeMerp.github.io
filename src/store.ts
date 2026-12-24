@@ -5,7 +5,7 @@ export type Zone =
   "beginning" | "university" | "developer-city" | "bristol" | "academy";
 type Dialogue = { speaker: string; lines: string[] } | null;
 export type Outfit="Normal"|"Hero"|"Pirate"|"Skeleton"|"Alien"|"Statue"
-export const needsAir=(o:Outfit)=>o==="Normal"||o==="Pirate"
+export const needsAir=(o:Outfit,driving=false)=>!driving&&(o==="Normal"||o==="Pirate")
 export const statueAward="ARCADE: Thalia · Theatre masks"
 export const wreckAward="ARCADE: Shipwreck · Salvage"
 type Persisted = {

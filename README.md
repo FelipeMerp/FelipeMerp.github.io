@@ -1,4 +1,4 @@
-# Felipe’s Archipelago · v1.0.0-rc.2
+# Felipe’s Archipelago · v1.0.0-rc.3
 
 Usa Node 22.12 o posterior. Extrae el ZIP en una carpeta nueva. Desde la carpeta donde está package.json ejecuta:
 
@@ -33,3 +33,7 @@ npm test comprueba el banco de preguntas, el estado de las cinco islas, los bloq
 Pulsa R una vez para activar el modo rápido y de nuevo para volver a la velocidad normal. En Habilidades → Trajes puedes equipar un traje disponible al pulsar su fila. Para hacerlo desde el coche, primero debes bajarte.
 
 La posición del minimapa se actualiza aunque se reinicie el reloj de renderizado al cerrar un panel. El arrecife y el ambiente submarino siguen la posición física del personaje. La cápsula se inclina con el nado y Espacio mantiene una altura estable al llegar a la superficie. También se han ajustado el apoyo del restaurante, las caricias, las piernas de Sans en el Mustang y la pista musical del héroe.
+
+## Cambios de la RC.3
+
+El ovni usa las superficies del modelo para las colisiones. Las tres casas submarinas comparten un terreno plano. El logro «Un ballenato desesperado» conserva su identificador de guardado. Dentro del Mustang y del Boatmobile tienes aire ilimitado con cualquier traje. Al bajar, recuperas las reglas de respiración de tu traje con la reserva llena.

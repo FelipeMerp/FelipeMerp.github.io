@@ -121,7 +121,7 @@ function Landmark({site}:{site:typeof newSites[number]}){
    return pivot
  },[scene,size])
  const surface=useMemo(()=>{
-   if(name!=="kraken"&&id<23)return null
+   if(name!=="kraken"&&name!=="ufo"&&id<23)return null
    const vertices:number[]=[],triangles:number[]=[],p=new T.Vector3()
    model.updateMatrixWorld(true)
    model.traverse(o=>{
@@ -141,7 +141,7 @@ function Landmark({site}:{site:typeof newSites[number]}){
    {surface?<TrimeshCollider args={surface}/>:name==='moai'?<CylinderCollider args={[3.62,2.13]} position={[0,3.62,0]}/>:
     name==='trident'?<CylinderCollider args={[2.49,.14]} position={[0,2.49,0]}/>:
     name==='thalia'?<CylinderCollider args={[2.39,.92]} position={[0,2.39,0]}/>:
-    <CylinderCollider args={[name==='ufo'?1:1.75,name==='ufo'?4.7:3.1]} position={[0,name==='ufo'?1:1.75,0]}/>}
+    <CylinderCollider args={[1.75,3.1]} position={[0,1.75,0]}/>}
  </RigidBody>
  <Point label={name} x={x} y={y+2} z={z} r={id>=23?Math.max(5.5,size*.72):name==='ufo'||name==='kraken'?8:5.7} run={()=>launch(id)}/>
  </>

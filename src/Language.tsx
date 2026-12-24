@@ -49,7 +49,7 @@ export function tr<T>(value:T):T{
    return (value.startsWith('Mine')?(lang.getState().locale==='es'?'Buscaminas':'Minesweeper'):(lang.getState().locale==='es'?'Serpiente':'Snake')) as T
  }
  if(lang.getState().locale==='en'){
-   const names:Record<string,string>={"THE BEGINNING":"ELECTRIFYING BEGINNINGS","BEGINNING":"ELECTRIFYING BEGINNINGS","THE ACADEMY":"EDUCATION","ACADEMY":"EDUCATION","DEVELOPER CITY":"CAREER JOURNEY","DEVELOPER-CITY":"CAREER JOURNEY"}
+   const names:Record<string,string>={"OCEAN: Whale song":"A desperate whale calf","THE BEGINNING":"ELECTRIFYING BEGINNINGS","BEGINNING":"ELECTRIFYING BEGINNINGS","THE ACADEMY":"EDUCATION","ACADEMY":"EDUCATION","DEVELOPER CITY":"CAREER JOURNEY","DEVELOPER-CITY":"CAREER JOURNEY"}
    return (names[value]??value.replaceAll('Developer City','Career Journey').replaceAll('The Academy','Education').replaceAll('TO DEVELOPER CITY','TO CAREER JOURNEY')) as T
  }
  if(value==='ANIMAL FRIEND')return 'AMIGO DE LOS ANIMALES' as T

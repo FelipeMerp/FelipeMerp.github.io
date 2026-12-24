@@ -14,3 +14,7 @@ Se probó el arranque en Chromium con WebGL por software. El recorrido automatiz
 En Chromium, con instrumentación de prueba, se adelantó el reloj del render antes de abrir y cerrar el mapa. Al mover al jugador al mar se verificó la actualización de la posición, la visibilidad del arrecife, la orientación de la cápsula y la estabilización al mantener Espacio. Se comprobó también la lista con cinco trajes ocultos y la selección tras simular el desbloqueo del alien. Estos ensayos usan coordenadas y estados forzados. No sustituyen a una partida completa.
 
 En npm test se cubren la convergencia a la superficie en seis frecuencias, la altura del terreno en torno al restaurante y el bloqueo de los cambios de traje desde el vehículo.
+
+## Regresión de la RC.3
+
+Se compararon 151 impactos verticales sobre la parte superior del ovni por encima del cilindro anterior, con la malla visible en Three.js y la colisión triangular en Rapier. La diferencia fue inferior a 0,001 unidades. npm test revisa el terreno de las tres casas, las reglas de oxígeno dentro y fuera del vehículo y la traducción del logro conservando la clave anterior.

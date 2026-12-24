@@ -217,7 +217,7 @@ function MapPanel() {
         <button className="close" aria-label={tr("Close")} onClick={close}>
           ×
         </button>
-        <div className="eyebrow">{tr("WORLD MAP / v1.0.0-rc.2 · FAST TRAVEL")}</div>
+        <div className="eyebrow">{tr("WORLD MAP / v1.0.0-rc.3 · FAST TRAVEL")}</div>
         <h2>{tr("Career Island")}</h2>
         <div className="timeline-map">
           {items.map(([z, icon, title, sub, ok], i) => (
@@ -356,7 +356,7 @@ function HUD() {
     <>
       <header className={"hud " + (!active ? "hud-idle" : "")}>
         <div className="brand">{tr("Felipe's")}<span>{tr(" Archipelago")}</span>
-          <small>{tr("v1.0.0-rc.2")}</small>
+          <small>{tr("v1.0.0-rc.3")}</small>
         </div>
         <div className="hud-actions">
           <button onClick={map}>{tr("MAP [M]")}</button>
@@ -482,7 +482,7 @@ function SwimStatus(){
   useLanguage();
  const air=useGame(s=>s.air),edge=useGame(s=>s.edge)
  const driving=useGame(s=>s.driving)
- const swimming=useGame(s=>needsAir(s.outfit)&&(s.playerPosition[1]<-2.25||s.air<100))
+ const swimming=useGame(s=>needsAir(s.outfit,s.driving)&&(s.playerPosition[1]<-2.25||s.air<100))
  return <div className="swimStatus">{edge&&<button type="button" onClick={()=>useGame.setState(s=>({home:s.home+1,edge:"",driving:false,prompt:null}))}>{tr(edge)}<br/><small>{tr(edge.startsWith("The Moon")?"Altitude limit · Descend to continue":"Island boundary · Turn back")}</small><br/>{tr("Return to island centre ↩")}</button>}{swimming&&<label>{tr("OXYGEN　")}<progress aria-label={tr("Oxygen")} max={100} value={air} style={{accentColor:air<25?"#ff8b67":"#6affde"}}/>{!driving&&tr("SPACE ↑")}</label>}</div>
 }
 function Settings() {

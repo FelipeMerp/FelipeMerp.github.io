@@ -17,6 +17,13 @@ export function coast(x: number, z: number) {
   // A level footprint plus a soft apron beyond the restaurant's corners.
   const pad=Math.hypot(x+23,z+80)
   if(pad<14)y=T.MathUtils.lerp(-19.1,y,smooth(pad,9,14))
+  // One level seabed along the line of all three homes, including the
+  // outermost terrain triangles. Blend only beyond the building footprints.
+  if(x>54 && z>19 && z<67){
+    const t=T.MathUtils.clamp(((x-74)*5-(z-43)*9)/106,-1,1)
+    const distance=hypot(x-74-5*t,z-43+9*t)
+    if(distance<14)y=T.MathUtils.lerp(-14.55,y,smooth(distance,9,14))
+  }
   return {
     y,
     sand: smooth(r, dune - 1, dune + 0.5),
