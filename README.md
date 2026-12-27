@@ -1,4 +1,4 @@
-# Felipe’s Archipelago · v1.0.0-rc.6
+# Felipe’s Archipelago · v1.0.0-rc.7
 
 Usa Node 22.12 o posterior. Extrae el ZIP en una carpeta nueva. Desde la carpeta donde está package.json ejecuta:
 
@@ -13,7 +13,7 @@ Para generar la web estática ejecuta `npm run build` y para probarla localmente
 ## Acceso directo
 
 - `/?cv=1&lang=es` y `/?cv=1&lang=en` cargan el CV sin Three.js ni audio. En móvil y tablet se usa la vista de CV por defecto. La flecha aparece después de desplazarse 260 px.
-- Los PDF de dos páginas están en public. El CV web incluye más formación y los detalles de cada curso.
+- Los PDF originales en español e inglés están en public. El CV web incluye más formación y los detalles de cada curso.
 - En PC, K abre habilidades, progreso, logros y trajes. M abre el mapa. El minimapa mantiene el norte arriba. El triángulo indica el rumbo, el punto coral indica el vehículo, el turquesa indica el acceso y el dorado indica secretos resueltos.
 - WASD para moverse, R para cambiar de velocidad, E para interactuar. Espacio salta, asciende al nadar o conmuta el vuelo del héroe. El modo estatua no salta. Arrastra para girar la cámara y usa la rueda para acercarla.
 - El progreso global cuenta los logros del catálogo sin duplicar los trajes e islas que también tienen logro. El cierre narrativo se activa al completar el modo docente. Los retos pueden repetirse.
@@ -55,3 +55,7 @@ Los dos vehículos usan apoyo en cuatro puntos, anticipación de pendiente y sus
 ## RC.6
 
 En el aire, usa A o D para girar y la dirección contraria al avance para frenar. El coche se mantiene más cerca del terreno y cae algo más despacio en el agua. La cabecera del CV móvil permite saltar entre las nueve secciones e indica la sección actual al desplazarte.
+
+## RC.7
+
+El curso de dislexia de la UCAV aparece en Cursos y certificaciones. Ambos botones PDF descargan los documentos originales de diciembre de 2026. La transformación del vehículo emite 11 520 partículas en ambos sentidos durante 1,3 segundos.

@@ -25,7 +25,7 @@ export function Earth(){
  useFrame((_,d)=>{if(r.current)r.current.rotation.y+=d*.24})
  return <group position-y={1.04}><RigidBody type="fixed" colliders={false}><BallCollider args={[1.02]}/></RigidBody><group ref={r} rotation-z={.41}><primitive object={scene} scale={1.02/42.72} dispose={null}/></group></group>
 }
-const burstCount=1920
+const burstCount=11520
 function makeSpray(){
  const particles=new Float32Array(burstCount*3),paths=new Float32Array(burstCount*6)
  // Low rolling mist, radial splash and high droplets, batched in one draw.
@@ -35,7 +35,7 @@ function makeSpray(){
    paths[k+2]=.23+1.25*u
    paths[k+3]=layer===0?1+v:layer===1?2+v*3:3+v*2
    paths[k+4]=layer===0?4.7+u*2:layer===1?1+u*1.6:2+u*2
-   paths[k+5]=Math.random()*.23
+   paths[k+5]=j%5===0?0:Math.random()*.32
  }
  return {particles,paths}
 }
@@ -83,20 +83,24 @@ export function Mustang({park,enter,body,driving,car,anchor}:{anchor:RefObject<T
  const cloud=spray.current!,effect=burst.current
  if(!effect.first&&driving&&wet!==boatMode.current){
    effect.t=0;effect.wet=wet;cloud.position.set(p.x,p.y+.35,p.z)
+   cloud.rotation.y=a
    cloud.material.color.set(wet?"#bbfeff":"#ffdeb1")
  }
  effect.first=false
- cloud.visible=driving&&effect.t<1
+ cloud.visible=driving&&effect.t<1.3
  if(cloud.visible){
    const t=effect.t
    for(let j=0;j<burstCount;j++){
-     const k=6*j,u=Math.max(0,t-paths[k+5]),r=paths[k+2]+paths[k+3]*u*(1-.38*u)
+     const k=6*j,u=t-paths[k+5]
+     if(u<0){particles[3*j+1]=-1000;continue}
+     const r=paths[k+2]+paths[k+3]*u*(1-.32*u)
      particles[3*j]=paths[k]*r
      particles[3*j+1]=paths[k+5]*2-.23+u*paths[k+4]-u*u*(effect.wet?2.45:4.8)
      particles[3*j+2]=paths[k+1]*(r+1.25)
    }
    cloud.geometry.attributes.position.needsUpdate=true
-   cloud.material.opacity=.83*(1-t*t);cloud.material.size=.154*(1-.65*t)
+   const age=t/1.3
+   cloud.material.opacity=.72*(1-age*age);cloud.material.size=.116*(1-.58*age)
    effect.t+=Math.min(.08,dt)
  }
  boatMode.current=wet

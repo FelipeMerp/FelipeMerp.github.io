@@ -25,7 +25,13 @@ function records(es:boolean){
  item(school,'09/2013 – 06/2015','Bachillerato','Upper secondary education','Modalidad de Ciencias Tecnológicas en Écija.','Science and technology pathway in Écija.'),
  item('Colegio Nuestra Señora del Valle · Écija','09/2009 – 06/2013','ESO','Secondary education','Educación Secundaria Obligatoria previa al Bachillerato.','Compulsory secondary education before the science and technology pathway.'),
  item('Colegio Nuestra Señora del Valle · Écija','09/2002 – 06/2009','Educación Primaria','Primary education','Lectura, escritura, matemáticas, ciencias y ciencias sociales.','Reading, writing, mathematics, science and social studies.')]
- const courses:Entry[]=certs.map(([name,issuer,date])=>{
+ const courses:Entry[]=certs.map(([name,issuer,date,credential,englishTitle])=>{
+   if(credential) return [
+     es?name:englishTitle,
+     issuer+' (UCAV) · '+(es?'Diciembre de 2026':'December 2026'),
+     'I completed this 100-hour university course on dyslexia and received 4 ECTS credits. Credential ID: '+credential,
+     'Certificado oficial de la UCAV que acredita la superación del curso universitario técnico de 100 horas y 4 créditos ECTS. ID de la credencial: '+credential
+   ]
    const [,month,year]=date.match(/(\w+)\. de (\d+)/)??[]
    const en=date==='Vigente'?'Valid':(date.startsWith('Caducado')?'Expired ':'Issued ')+('Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')['ene feb mar abr may jun jul ago sept oct nov dic'.split(' ').indexOf(month)]??month)+' '+year
    return [name,issuer,issuer+' · '+en,issuer+' · '+date]
