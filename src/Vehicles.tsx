@@ -3,6 +3,7 @@ import {useFrame} from '@react-three/fiber'
 import {RigidBody,BallCollider,RoundCuboidCollider,type RapierRigidBody} from '@react-three/rapier'
 import {useEffect,useMemo,useRef,type RefObject} from 'react'
 import * as T from 'three'
+import {rigBoat,boatScale} from './BoatDrive'
 import {Figure} from './Figure'
 import {useSensor} from './Focus'
 import {useGame,type Zone} from './store'
@@ -41,7 +42,8 @@ function makeSpray(){
 }
 export function Mustang({park,enter,body,driving,car,anchor}:{anchor:RefObject<T.Group|null>;park:ReturnType<typeof parking>;enter:()=>void;body:RefObject<RapierRigidBody|null>;driving:boolean;car:RefObject<{yaw:number;speed:number}>}){
  const {scene}=useGLTF('/mustang.glb')
- const {scene:boat}=useGLTF('/boat.glb')
+ const {scene:boatSource}=useGLTF('/boat.glb')
+ const {boat,move}=useMemo(()=>rigBoat(boatSource),[boatSource])
  const burst=useRef({t:2,wet:false,first:true})
  const spray=useRef<T.Points<T.BufferGeometry,T.PointsMaterial>>(null)
  const {particles,paths}=useMemo(makeSpray,[])
@@ -118,7 +120,9 @@ export function Mustang({park,enter,body,driving,car,anchor}:{anchor:RefObject<T
  const prev=last.current
  if(prev){
    const dx=p.x-prev.x,dz=p.z-prev.z
-   if(Math.hypot(dx,dz)<3) turn.current+=(dx*Math.sin(a)+dz*Math.cos(a))/.34
+   const back=dx*Math.sin(a)+dz*Math.cos(a)
+   if(Math.hypot(dx,dz)<3)turn.current+=back/.34
+   if(wet&&Math.hypot(dx,dz)<=Math.min(4,dt*40+.15))move(-back,dt)
    prev.set(p.x,p.y,p.z)
  }else last.current=new T.Vector3(p.x,p.y,p.z)
  for(const {w,rest,axis} of wheels)w.quaternion.copy(rest).multiply(q.setFromAxisAngle(axis,turn.current))
@@ -132,6 +136,6 @@ export function Mustang({park,enter,body,driving,car,anchor}:{anchor:RefObject<T
  </points>
  {!driving&&<RigidBody type="fixed" colliders={false} position={[park.x,park.y,park.z]} quaternion={new T.Quaternion().setFromEuler(new T.Euler(park.pitch,park.yaw,park.roll,'YXZ'))}>
  <CarColliders/></RigidBody>}
- <group ref={ref}><primitive name="boatmobile" object={boat} rotation-y={Math.PI} scale={1.47} position-y={.09} visible={false} dispose={null}/><primitive object={scene} scale={.89} dispose={null}/>
+ <group ref={ref}><primitive name="boatmobile" object={boat} rotation-y={Math.PI} scale={boatScale} position-y={.09} visible={false} dispose={null}/><primitive object={scene} scale={.89} dispose={null}/>
  {driving&&<group ref={driver} name="driver" position={[-.42,-.017,.22]} rotation-y={Math.PI} scale={.78}><Figure driver boat={boatMode}/></group>}</group></>
 }

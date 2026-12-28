@@ -1,4 +1,4 @@
-# Felipe’s Archipelago · v1.0.0-rc.9
+# Felipe’s Archipelago · v1.0.0-rc.10
 
 Usa Node 22.12 o posterior. Extrae el ZIP en una carpeta nueva. Desde la carpeta donde está package.json ejecuta:
 
@@ -73,3 +73,7 @@ El curso de dislexia de la UCAV aparece en Cursos y certificaciones. Ambos boton
 
 - En vuelo se ocultan y bloquean las acciones de sentarse y acariciar. Al desactivar el vuelo se recuperan los controles de proximidad.
 - Pulsa un aviso de logro para consultar su descripción. Se puede cerrar con Esc, con la cruz o pulsando fuera. Los avisos esperan a que se cierre el reto y se muestran de uno en uno.
+
+## RC.10
+
+Las tres ruedas del Boatmobile giran en función del desplazamiento. La hélice de popa invierte el giro en marcha atrás. Ambas animaciones se detienen al parar. Se conserva el modelo GLB original.
