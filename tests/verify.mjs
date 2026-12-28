@@ -132,6 +132,10 @@ game.setState({outfit:'Pirate'})
 late()
 assert.equal(played.at(-1).src,'/music/pirata.mp3')
 assert.equal(played.at(-1).loop,true)
+game.setState({pause:true})
+assert.equal(played.at(-1).paused,true)
+game.setState({pause:false})
+assert.equal(played.at(-1).paused,false)
 stop()
 console.log('Speed cycles, NPC clearance and audio transitions OK')
 const {driveStep,suspension}=restore()
@@ -202,3 +206,24 @@ for(const sign of [-1,1]){
 assert.equal(course(-12,.08).launches,0)
 assert.ok(course(-12,.35).launches<=1)
 console.log('Air steering, braking and short hops OK')
+
+// RC8: check the shipped registry, including the unlock keys from old saves.
+const registry=await build({stdin:{contents:'export * from "./src/Awards";export {activities} from "./src/Arcade";export {tr} from "./src/Language"',resolveDir:process.cwd()},bundle:true,format:'cjs',platform:'node',write:false,packages:'external',loader:{'.css':'empty'}})
+function menu(search,stored,language){
+ const mod={exports:{}}
+ Function('module','require','document','location','navigator','localStorage',registry.outputFiles[0].text)(
+  mod,load,{documentElement:{}},{search},{languages:[language]},{getItem:k=>k==='islands-locale'?stored:null})
+ return mod.exports
+}
+const {required,milestones,mastery,activities,tr}=menu('',null,'es-ES')
+assert.equal(tr('Classroom'),'Aula')
+assert.equal(menu('','en','es-ES').tr('Classroom'),'Classroom')
+assert.equal(menu('?lang=es','en','en-US').tr('Classroom'),'Aula')
+assert.equal(menu('',null,'de-DE').tr('Classroom'),'Classroom')
+assert.equal(required.length,54)
+assert.equal(milestones.length,55)
+assert.equal(new Set(milestones).size,55)
+assert.ok(!required.includes(mastery))
+for(const key of [...oceanKeys,...activities.map(([t])=>'ARCADE: '+t),...offices.map(t=>'CAREER: '+t.title),...lessons.map(t=>'TEACHING: '+t.title),...[...bristol,phone].map(t=>'BRISTOL: '+t.title)])assert.ok(required.includes(key),key)
+for (const lang of ['es','en']) assert.ok(readFileSync('public/Felipe-Merida-'+lang+'.pdf').subarray(0,5).toString()==='%PDF-')
+console.log('RC8: 55 unique milestones, legacy keys, four locale cases and PDF headers OK')

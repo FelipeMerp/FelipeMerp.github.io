@@ -28,7 +28,7 @@ type Persisted = {
   sfx?: number;
 };
 type GameState = {
-  turbo:SpeedMode;settings:boolean;ending:boolean;
+  pause:boolean;turbo:SpeedMode;settings:boolean;ending:boolean;
   returning:boolean;arrival:number;pet:null|{x:number,z:number,start:number,paused?:number}; driving:boolean; home:number;
   wearSuit:boolean;
   drowned:boolean;firstDrowning:()=>void;outfit:Outfit; dress:(o:Outfit)=>void;
@@ -102,6 +102,7 @@ const persist = (get: any, extra: Persisted = {}) => {
         ...extra,
       }),
     );
+    window.dispatchEvent?.(new Event("progress-saved"))
   } catch {}
 };
 const titles: Record<Zone, [string, string]> = {
@@ -156,7 +157,7 @@ export const useGame = create<GameState>((set, get) => ({
   prompt: null,
   burst: 0,
   seat: null,
-  started: false,turbo:0,settings:false,ending:false,
+  started: false,pause:false,turbo:0,settings:false,ending:false,
   quickCv: false,
   mapOpen: false,
   skillsOpen: false,
@@ -243,6 +244,7 @@ export const useGame = create<GameState>((set, get) => ({
   resetProgress: () => {
     localStorage.removeItem(SAVE_KEY);
     localStorage.removeItem(SEEN_KEY);
+    localStorage.removeItem("archipelago-active-ms");localStorage.removeItem("archipelago-visited");
 
     location.reload();
   },

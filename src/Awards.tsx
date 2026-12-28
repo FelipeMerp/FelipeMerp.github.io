@@ -57,6 +57,9 @@ activities.forEach(([title],i)=>{
  const [icon,h,hEs,done,doneEs]=bonus[i]
  main.push(['ARCADE: '+title,icon,h,hEs,'You '+done+'.',doneEs[0].toUpperCase()+doneEs.slice(1)+'.'])
 })
+export const mastery='Archipelago master'
+export const required=main.map(a=>a[0])
+main.push([mastery,'👑','Earn all other achievements.','Consigue todos los demás logros.','You completed every challenge in the archipelago.','Has conseguido todos los logros del archipiélago.'])
 export const milestones=main.map(a=>a[0])
 export function Awards({earned}:{earned:string[]}){
  const es=useLanguage()==='es'

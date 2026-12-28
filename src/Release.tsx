@@ -3,6 +3,7 @@ import {useGame,hasOutfit,type Outfit} from './store'
 import {coast,sea} from "./coast"
 import {sites,oceanKeys} from './Ocean'
 import {useLanguage,tr} from './Language'
+import {elapsed,visits} from './Journey'
 import {milestones} from './Awards'
 import {level} from './Music'
 
@@ -83,7 +84,9 @@ export function Finale(){
  <div className="eyebrow">{es?'Electricidad · Ingeniería · Desarrollo · Bristol · Educación':'Electricity · Engineering · Software · Bristol · Teaching'}</div>
  <h2>{es?'De construir circuitos a crear software. De crear software a formar a quienes lo harán mañana.':'From building circuits to building software. From building software to building futures.'}</h2>
  <p>{es?'Gracias por recorrer mi historia.':'Thank you for exploring my journey.'}</p>
- <strong>Felipe Mérida Palacios</strong><p>{tr('BUILD. LEARN. TEACH.')}</p>
+ <div className="final-stats">
+ {[[es?'Islas visitadas':'Islands visited',String(visits(g.zone))+'/5'],[tr('Achievements'),milestones.filter(k=>g.unlocked.includes(k)).length+'/'+milestones.length],[es?'Trajes':'Outfits',suits.filter(o=>hasOutfit(o,g)).length+'/'+suits.length],[es?'Tiempo desde RC8':'Time since RC8',Math.floor(elapsed()/60000)+' min '+Math.floor(elapsed()/1000%60)+' s']].map(([label,value])=><span key={label}>{label}<b>{value}</b></span>)}
+ </div><strong>Felipe Mérida Palacios</strong><p>{tr('BUILD. LEARN. TEACH.')}</p>
  <div className="cv-links"><button autoFocus onClick={()=>useGame.setState({ending:false})}>{es?'Seguir explorando':'Continue exploring'}</button>
  <button onClick={()=>{useGame.setState({ending:false});g.toggleCv()}}>{tr('VIEW QUICK CV')}</button>
  <a href="mailto:felipemerp97@gmail.com">{es?'Contactar':'Contact'}</a></div></section></div>

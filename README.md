@@ -1,4 +1,4 @@
-# Felipe’s Archipelago · v1.0.0-rc.7
+# Felipe’s Archipelago · v1.0.0-rc.8
 
 Usa Node 22.12 o posterior. Extrae el ZIP en una carpeta nueva. Desde la carpeta donde está package.json ejecuta:
 
@@ -59,3 +59,12 @@ En el aire, usa A o D para girar y la dirección contraria al avance para frenar
 ## RC.7
 
 El curso de dislexia de la UCAV aparece en Cursos y certificaciones. Ambos botones PDF descargan los documentos originales de diciembre de 2026. La transformación del vehículo emite 11 520 partículas en ambos sentidos durante 1,3 segundos.
+
+## RC.8 · Final UX & Stability
+
+- Esc abre la pausa durante la exploración. En una ventana, Esc cierra primero la ventana. Desde la pausa se pueden consultar los controles, el mapa y los ajustes, volver a la portada o reanudar el juego.
+- Los objetivos de capítulo incluyen una lista de tareas. Las interacciones se distinguen mediante etiquetas de texto y color. R indica el siguiente nivel de velocidad.
+- Si fallas en una oficina verás una explicación sobre la experiencia de Felipe. Puedes volver a intentarlo sin perder el progreso.
+- El resumen final indica islas, trajes, logros y tiempo activo desde la RC8. El logro número 55 se concede automáticamente al tener los otros 54, también en partidas anteriores.
+- El idioma del enlace tiene prioridad sobre la preferencia guardada. En la primera visita, un navegador en español abre la web en español. Los demás usan inglés.
+- Se mantienen los archivos PDF de la RC7. La publicación en Pages utiliza el flujo actualizado del repositorio y ejecuta npm test antes de compilar.

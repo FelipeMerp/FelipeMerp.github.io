@@ -1,5 +1,7 @@
 import {Outfits,hints} from "./Outfits"
 import {Competence} from "./Competence"
+import {Checklist,Pause,Signals,FadePanel} from "./Journey"
+import {mastery,required} from "./Awards"
 import {Awards} from "./Awards"
 import {tr,useLanguage} from "./Language"
 import {Language} from "./Language"
@@ -217,7 +219,7 @@ function MapPanel() {
         <button className="close" aria-label={tr("Close")} onClick={close}>
           ×
         </button>
-        <div className="eyebrow">{tr("WORLD MAP / v1.0.0-rc.7 · FAST TRAVEL")}</div>
+        <div className="eyebrow">{tr("WORLD MAP / v1.0.0-rc.8 · FAST TRAVEL")}</div>
         <h2>{tr("Career Island")}</h2>
         <div className="timeline-map">
           {items.map(([z, icon, title, sub, ok], i) => (
@@ -265,7 +267,10 @@ function HUD() {
   const scenic = useGame((s) => !!s.seat || s.playerPosition[1] > 20);
   const stone=useGame(s=>s.outfit==="Statue"),walker=useGame(s=>walksUnderwater(s.outfit))
   const flight = useGame((s) => s.wearSuit && s.unlocked.includes("BRISTOL: Telephone box"));
-  const speedLabel=turbo===2?"MEGA TURBO":(driving||flight?'Turbo':es?'Correr':'Run')+' · '+(es?(turbo?'SÍ':'NO'):(turbo?'ON':'OFF'))
+  const outfit=useGame(g=>g.outfit)
+  const next=nextSpeed({outfit,driving,turbo})
+  const celebrating=useGame(s=>!!s.burst)
+  const speedLabel=next===0?(es?'Velocidad normal':'Normal speed'):next===2?'Megaturbo':(driving||flight?'Turbo':es?'Correr':'Run')
   const cv = useGame((s) => s.toggleCv),
     map = useGame((s) => s.toggleMap),
     skills = useGame((s) => s.toggleSkills),
@@ -302,7 +307,7 @@ function HUD() {
     window.addEventListener("pointerdown",clear,true)
     const f = (e: KeyboardEvent) => {
       const g=useGame.getState()
-      if(g.settings||g.ending||g.quickCv||e.repeat)return
+      if(g.pause||g.settings||g.ending||g.quickCv||e.repeat)return
       if(e.code==='KeyR'&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.defaultPrevented&&
          !g.challenge&&!g.pet&&!g.seat&&!g.cinematic&&!g.skillsOpen&&!g.mapOpen&&
          !(e.target as HTMLElement)?.closest?.("select,textarea,input,dialog,[contenteditable=true]")){
@@ -310,11 +315,17 @@ function HUD() {
         useGame.setState({turbo:nextSpeed(g)})
         return
       }
-      if(e.code==="Escape"&&!document.querySelector("dialog[open]")){if(g.skillsOpen)skills();if(g.mapOpen)map()}
+      if(e.code==='Escape'&&!g.challenge&&!document.querySelector('dialog[open]')){
+        e.preventDefault()
+        if(g.skillsOpen)skills()
+        else if(g.mapOpen)map()
+        else if(g.dialogue)setDialogue(null)
+        else if(!g.cinematic&&!g.burst)useGame.setState({pause:true})
+        return
+      }
       if (cinematic || useGame.getState().challenge || document.querySelector("dialog[open]")) return;
       if (e.code === "KeyM") map();
       if (e.code === "KeyK") skills();
-      if (e.code === "Escape" && dialogue) setDialogue(null);
     };
     addEventListener("keydown", f);
     return () => {removeEventListener("keydown", f);window.removeEventListener("pointerdown",clear,true)};
@@ -325,7 +336,7 @@ function HUD() {
     let last=performance.now(),remaining=5
     const ticker=window.setInterval(()=>{
       const now=performance.now(),g=useGame.getState()
-      if(!document.hidden&&!g.settings&&!g.mapOpen&&!g.quickCv&&!g.skillsOpen&&!g.challenge)remaining-=(now-last)/1000
+      if(!document.hidden&&!g.pause&&!g.settings&&!g.mapOpen&&!g.quickCv&&!g.skillsOpen&&!g.challenge)remaining-=(now-last)/1000
       last=now;setLeft(Math.max(0,remaining))
       if(remaining<=0)setDialogue(null)
     },100)
@@ -356,9 +367,10 @@ function HUD() {
     <>
       <header className={"hud " + (!active ? "hud-idle" : "")}>
         <div className="brand">{tr("Felipe's")}<span>{tr(" Archipelago")}</span>
-          <small>{tr("v1.0.0-rc.7")}</small>
+          <small>{tr("v1.0.0-rc.8")}</small>
         </div>
         <div className="hud-actions">
+          <button onClick={()=>useGame.setState({pause:true})} disabled={!!cinematic||celebrating} aria-label={es?"Pausa":"Pause"}><span className="pause-symbol" aria-hidden="true"/> Esc</button>
           <button onClick={map}>{tr("MAP [M]")}</button>
           <button onClick={skills}>{tr("SKILLS [K]")}</button>
           <button onClick={cv}>{tr("QUICK CV")}</button>
@@ -370,24 +382,12 @@ function HUD() {
       >
         <small>{tr(submerged?"OCEAN SURVEY":"CURRENT QUEST")} · {tr(zone.toUpperCase())}</small>
         <b>{tr(submerged?"Explore the reef":quest)}</b>
-        <span>
-          {tr(submerged?"Wreck ahead · Treasure east · Remains west · SPACE ↑":zone === "beginning"
-            ? on
-              ? "Gate unlocked · follow the road"
-              : "Generator is west of the road"
-            : zone === "university"
-              ? "Interact with PROGRAMMING · WEB · DATA"
-              : zone === "developer-city"
-                ? "Follow CTI → SPAI → innovAhead → Altia → Balidea"
-                : zone === "bristol"
-                  ? "Arrival · Phone box · English · International Mode"
-                  : "Explore IES → Cyber Mentor → ITEC/DAW")}
-        </span>
+        <Checklist zone={zone}/>{turbo>0&&<b className="active-speed">{turbo===2?"MEGATURBO":driving||flight?"TURBO":es?"CORRIENDO":"RUNNING"}</b>}
       </div>
       <div className={"controls-hint "+(driving?"driving ":"") + (!active && !driving ? "controls-hidden" : "")}>
-        {driving?<><kbd>{tr("W/S")}</kbd>{tr(" DRIVE / REVERSE ")}<kbd>{tr("A/D")}</kbd>{tr(" STEER ")}<kbd>{tr("R")}</kbd><strong className={turbo?"boost-on":""} aria-live="polite">{speedLabel}</strong><kbd>{tr("E")}</kbd>{tr(submerged?" EXIT BOATMOBILE":" EXIT MUSTANG")}</>:<>
+        {driving?<><kbd>{tr("W/S")}</kbd>{tr(" DRIVE / REVERSE ")}<kbd>{tr("A/D")}</kbd>{tr(" STEER ")}<kbd>{tr("R")}</kbd><strong className={turbo?"boost-on":""} aria-live="polite">→ {speedLabel}</strong><kbd>{tr("E")}</kbd>{tr(submerged?" EXIT BOATMOBILE":" EXIT MUSTANG")}</>:<>
         {!flight&&!stone&&!submerged&&<><kbd>{tr("SPACE")}</kbd>{tr(" JUMP ")}</>}
-        <kbd>{tr("WASD")}</kbd>{tr(" MOVE ")}<kbd>{tr("R")}</kbd><strong className={turbo?"boost-on":""} aria-live="polite">{speedLabel}</strong>{tr(" ")}
+        <kbd>{tr("WASD")}</kbd>{tr(" MOVE ")}<kbd>{tr("R")}</kbd><strong className={turbo?"boost-on":""} aria-live="polite">→ {speedLabel}</strong>{tr(" ")}
         {submerged && !flight && !walker && <><kbd>{tr("SPACE")}</kbd>{tr(" SURFACE ")}</>}
         {flight && (
           <>
@@ -412,10 +412,10 @@ function HUD() {
         </div>
       )}
       {achievement && (
-        <div className="achievement achievement-v097">
+        <div key={achievement} className="achievement achievement-v097">
           <span>🏆</span>
           <div>
-            <small>{tr("ACHIEVEMENT UNLOCKED")}</small>
+            <small>{tr("ACHIEVEMENT UNLOCKED")} <span className="score-rise" key={awards.length}>{awards.filter(a=>required.includes(a)||a===mastery).length}/{required.length+1}</span></small>
             <b>{tr(achievement)}</b>
             <i />
           </div>
@@ -634,12 +634,25 @@ export default function App() {
     skillsOpen = useGame((s) => s.skillsOpen);
   const quality="AUTO"
   useEffect(()=>desktopMusic(),[])
+  const manual=useGame(g=>g.pause)
+  useEffect(()=>{
+    function award(){
+      const g=useGame.getState()
+      if(!g.unlocked.includes(mastery)&&required.every(k=>g.unlocked.includes(k)))g.unlock(mastery)
+    }
+    const off=useGame.subscribe((g,p)=>{if(g.unlocked!==p.unlocked)queueMicrotask(award)})
+    if(started)award()
+    return off
+  },[started])
   useEffect(()=>{document.fonts.ready.then(()=>setFonts(true))},[])
   const ending=useGame(g=>g.ending)
-  const blocked=useGame(g=>!!(g.settings||g.ending||g.challenge||g.skillsOpen||g.quickCv||g.mapOpen))
+  const blocked=useGame(g=>!!(g.pause||g.settings||g.ending||g.challenge||g.skillsOpen||g.quickCv||g.mapOpen))
   const [hidden,hide]=useState(document.hidden)
   useEffect(()=>{
-    const visibility=()=>hide(document.hidden)
+    const visibility=()=>{
+      hide(document.hidden)
+      if(document.hidden)blur()
+    }
     const blur=()=>{for(const code of ['KeyW','KeyS','KeyA','KeyD','KeyR','Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'])window.dispatchEvent(new KeyboardEvent('keyup',{code}))}
     document.addEventListener('visibilitychange',visibility);window.addEventListener('blur',blur)
     const off=useGame.subscribe((g,p)=>{
@@ -684,11 +697,11 @@ export default function App() {
               </Physics>
             </Suspense>
           </Canvas>
-          {!started?<Boot ready={ready} fonts={fonts}/>:<><HUD />{!blocked&&<Radar/>}{ending&&<Finale/>}
+          {!started?<Boot ready={ready} fonts={fonts}/>:<><Signals/><HUD />{manual&&<Pause/>}{!blocked&&<Radar/>}{ending&&<Finale/>}
           <Challenges />
 
-          {mapOpen && <MapPanel />}
-          {skillsOpen && <Skills />}
+          <FadePanel show={mapOpen}><MapPanel /></FadePanel>
+          <FadePanel show={skillsOpen}><Skills /></FadePanel>
           <Cinematic />
           <SwimStatus/><Settings />
           <Soundscape /></>}{quickCv&&<QuickCV close={useGame.getState().toggleCv}/>}

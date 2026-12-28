@@ -1525,7 +1525,7 @@ function Player() {
     const toggle=(e:KeyboardEvent)=>{
       if(e.code!=="Space"||e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented)return
       const g=useGame.getState()
-      if(g.settings||g.ending||!g.started||g.zone!==zone||g.cinematic||g.driving||g.seat||g.pet||g.challenge||g.mapOpen||g.skillsOpen||g.quickCv||!g.wearSuit)return
+      if(g.pause||g.settings||g.ending||!g.started||g.zone!==zone||g.cinematic||g.driving||g.seat||g.pet||g.challenge||g.mapOpen||g.skillsOpen||g.quickCv||!g.wearSuit)return
       if((e.target as HTMLElement)?.closest?.("select,button,input,textarea,dialog,[contenteditable=true]"))return
       e.preventDefault()
       flightSwitch.current=!flightSwitch.current

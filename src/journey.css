@@ -1,0 +1,42 @@
+.game .route-list{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;max-width:320px}
+.game .route-list span{font-size:13px;color:white;line-height:1.55;opacity:1}
+.game .route-list .resolved{color:#84f7cf}
+.game .kind{font-weight:bold;font-size:12px;letter-spacing:.04em;border-right:1px solid #fff5;padding-right:10px;color:#ffe292}
+.game .k1{color:#91dfff}.game .k2{color:#e0bbff}
+.break-menu{padding:0;width:min(380px,90vw);border:1px solid #85efd67a;border-radius:20px;background:#0a1e2b;color:white;box-shadow:0 16px 70px #0007}
+.break-menu::backdrop{background:#031321a8}
+.break-menu section{padding:26px;display:grid;gap:10px}
+.break-menu small{color:#8dfada}.break-menu h2,.break-menu p{margin:0 0 6px;line-height:1.45}
+.break-menu button{padding:12px;border:1px solid #bbeeff52;background:#163142;color:white;border-radius:10px;text-align:left;cursor:pointer}
+.break-menu button:hover,.break-menu button:focus-visible{background:#92ffdc;color:#102637}
+.saved-rc{position:fixed;right:24px;bottom:76px;background:#092133;color:#99ffde;padding:7px 12px;border-radius:20px;z-index:90;pointer-events:none}
+.veil{pointer-events:none;position:fixed;inset:0;z-index:20}
+.veil.travel{background:#071623;animation:cross-rc .58s ease-out forwards}
+.veil.dress{background:radial-gradient(circle at center,#ecfff966,transparent 45%);animation:cross-rc .4s ease-out forwards}
+@keyframes cross-rc{from{opacity:1}to{opacity:0}}
+@keyframes appear-rc{from{opacity:0;translate:0 6px}to{opacity:1;translate:0 0}}
+@media(prefers-reduced-motion:no-preference){
+ .game .panel,dialog.task[open],.break-menu[open],.game .settings-pop,.game .rc-progress b,.game .badge-grid .won{animation:appear-rc .2s ease-out}
+ dialog.task:not([open]),.break-menu:not([open]){display:none}
+ @supports(transition-behavior: allow-discrete){dialog.task,.break-menu{transition:opacity .15s,display .15s allow-discrete,overlay .15s allow-discrete}}
+}
+@media(prefers-reduced-motion:reduce){.veil{display:none}}
+.game .ending .panel{max-height:90dvh;overflow:auto}
+.game .final-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:18px 0}
+.final-stats span{background:#ffffff0b;border-radius:10px;padding:12px;color:#def5ff}
+.final-stats b{color:#94ffdb;display:block;font-size:1.3em}
+dialog.task [role=alert]{line-height:1.5;color:#ffda9d}
+.game .pause-symbol{display:inline-block;width:8px;height:10px;border-inline:3px solid currentColor;box-sizing:border-box;vertical-align:middle}
+.game .mission .route-list span,.game .mission>span{display:inline-block}
+.game .kind{margin-right:10px}
+.game .mission .active-speed{font-size:11px;letter-spacing:1px;color:#8effd7}
+@media(max-height:500px){
+ .game .mission .route-list{max-width:215px;gap:1px 9px}
+ .game .mission .route-list span,.game .mission>span{font-size:11px}
+ .game .mission{max-width:260px;padding:8px}
+}
+.panel-live,.panel-exit{display:contents}
+.panel-exit>.overlay{pointer-events:none;animation:cross-rc .14s ease-in forwards}
+.score-rise{display:inline-block;color:#fff;animation:appear-rc .25s ease-out}
+.game .panel-live>.overlay>.panel{animation:appear-rc .2s ease-out}
+@media(prefers-reduced-motion:reduce){.game .panel-live>.overlay>.panel,.score-rise{animation:none}}

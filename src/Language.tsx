@@ -2,7 +2,10 @@ import {create} from 'zustand'
 import {dives} from './Ocean'
 import words from './es.json'
 type Locale='es'|'en'
-const initial:Locale=(new URLSearchParams(location.search).get('lang')||localStorage.getItem('islands-locale'))==='es'?'es':'en'
+const requested=new URLSearchParams(location.search).get('lang')
+const stored=localStorage.getItem('islands-locale')
+const initial:Locale=requested==='es'||requested==='en'?requested:
+ stored==='es'||stored==='en'?stored:/^es(-|$)/i.test(navigator.languages?.[0]||navigator.language)?'es':'en'
 const lang=create<{locale:Locale}>(()=>({locale:initial}))
 export function useLanguage(){return lang(s=>s.locale)}
 function apply(locale:Locale){
@@ -52,6 +55,7 @@ export function tr<T>(value:T):T{
    const names:Record<string,string>={"OCEAN: Whale song":"A DESPERATE WHALE CALF","THE BEGINNING":"ELECTRIFYING BEGINNINGS","BEGINNING":"ELECTRIFYING BEGINNINGS","THE ACADEMY":"EDUCATION","ACADEMY":"EDUCATION","DEVELOPER CITY":"CAREER JOURNEY","DEVELOPER-CITY":"CAREER JOURNEY"}
    return (names[value]??value.replaceAll('Developer City','Career Journey').replaceAll('The Academy','Education').replaceAll('TO DEVELOPER CITY','TO CAREER JOURNEY')) as T
  }
+ if(value==='Archipelago master')return 'Maestría del archipiélago' as T
  if(value==='ANIMAL FRIEND')return 'AMIGO DE LOS ANIMALES' as T
  const k=value.trim().replace(/\s+/g,' ')
  const result=translate(k)

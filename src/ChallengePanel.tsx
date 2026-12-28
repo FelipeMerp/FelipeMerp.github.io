@@ -1,3 +1,4 @@
+import {Kind} from './Journey'
 import {version} from "./challenges"
 import {tr,useLanguage} from "./Language"
 import { Arcade } from "./Arcade";
@@ -228,7 +229,7 @@ function Panel({ task }: { task: Challenge }) {
               <button className="confirm">{tr("Check answer →")}</button>
             </form>
           )}
-          {error && <p role="alert">{tr("Not quite. Try again.")}</p>}
+          {error && <Feedback task={task}/>}
         </>
       )}
     </dialog>
@@ -298,7 +299,7 @@ export function Challenges() {
     underwater=useGame(s=>s.playerPosition[1]<-1.6),
     raised = useGame((s) => !!s.dialogue || !!s.achievement),
     hidden = useGame(
-      (s) => s.cinematic || s.quickCv || s.mapOpen || s.skillsOpen,
+      (s) => s.pause || s.settings || s.ending || s.cinematic || s.quickCv || s.mapOpen || s.skillsOpen,
     ),
     burst = useGame((s) => s.burst);
   return (
@@ -314,6 +315,7 @@ export function Challenges() {
               (raised && !underwater ? " raised" : "")
             }
           >
+            <Kind name={prompt} wet={underwater}/>
             {!prompt.startsWith("LOCKED") &&
               !prompt.startsWith("WALK THROUGH") && <kbd>{tr("E")}</kbd>}
             {tr(underwater ? prompt.includes("MUSTANG")?prompt.replace("MUSTANG","BOATMOBILE"):"INTERACT" : prompt)}
@@ -323,4 +325,17 @@ export function Challenges() {
       {burst > 0 && !hidden && <Fireworks key={burst} />}
     </>
   );
+}
+
+const experience:Record<string,[string,string]>={
+ CTI:['En mis prácticas presenciales en Córdoba programé en Visual Basic con .NET y Visual Studio 2019.','My on-site internship in Córdoba involved Visual Basic, .NET and Visual Studio 2019.'],
+ 'SPAI innova':['Trabajé en remoto para Écija con Java EE y EKON KARAT en aplicaciones empresariales.','I worked remotely for the Écija office on enterprise applications using Java EE and EKON KARAT.'],
+ innovAhead:['Desde el equipo de Madrid trabajé en remoto con microservicios, Order Bot y scripts de Python para MySQL y Excel.','I worked remotely with the Madrid team on microservices, Order Bot and Python scripts for MySQL and Excel.'],
+ Altia:['En remoto para Valladolid desarrollé aplicaciones con Xamarin, .NET MAUI y XAML. Usaba SourceTree para Git.','I worked remotely for Valladolid on apps using Xamarin, .NET MAUI and XAML. I used SourceTree for Git.'],
+ Balidea:['Trabajé en remoto para Santiago de Compostela con .NET, pruebas con NUnit y xUnit y control de versiones con Subversion.','I worked remotely for Santiago de Compostela with .NET, NUnit and xUnit tests, and Subversion version control.']
+}
+function Feedback({task}:{task:Challenge}){
+ const es=useLanguage()==='es'
+ const detail=experience[task.title]?.[es?0:1]
+ return <p role="alert">{tr('Not quite. Try again.')}{detail&&<><br/>{detail}</>}</p>
 }

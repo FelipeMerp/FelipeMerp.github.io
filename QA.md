@@ -39,3 +39,11 @@ npm test incluye una simulación con Rapier a 60 pasos por segundo. Mide el desp
 ## RC.6
 
 La prueba de rampas del 15 % comprueba que el vehículo despega una vez y aterriza en menos de medio segundo. También se comprueban giros en ambos sentidos, frenado en el aire y pendientes submarinas del 8 % y del 35 %. Las simulaciones no cubren todos los accidentes del terreno de cada isla.
+
+## RC8
+
+- Node 22.24.0, npm ci con caché local e integridad del lock, npm test y npm run build.
+- Verificación de las claves de progreso, 55 logros únicos, idiomas, cabeceras PDF, pausa del audio, movimiento, oxígeno, conducción y 80 variantes de preguntas.
+- Chromium con renderizado por software para la interfaz del juego. Se inyectaron estados de prueba para probar el fallo de CTI y el resumen con los logros completos. El tiempo acumulado anterior a la RC8 no se puede recuperar.
+- Navegación táctil emulada en 320×600, 390×844, 768×1024 y 1024×768.
+- Pendiente de validación externa: despliegue en GitHub Actions, sesión prolongada con GPU física, recorrido manual de todos los retos y prueba con usuarios nuevos.

@@ -25,7 +25,7 @@ export function desktopMusic(){
   frame=pending?requestAnimationFrame(tick):0
  }
  function play(){
-  if(!current||document.hidden)return
+  if(!current||document.hidden||useGame.getState().pause)return
   const p=players.get(current)
   if(p?.audio.paused)p.audio.play().catch(()=>{})
  }
@@ -55,8 +55,8 @@ export function desktopMusic(){
   selected=next
   switchTrack(next)
  }
- function visible(){if(document.hidden)players.forEach(v=>v.audio.pause());else play()}
- const off=useGame.subscribe(sync)
+ function visible(){if(document.hidden||useGame.getState().pause)players.forEach(v=>v.audio.pause());else play()}
+ const off=useGame.subscribe((g,p)=>{sync();if(g.pause!==p.pause)visible()})
  addEventListener('felipe-audio-change',volume);addEventListener('pointerdown',play);addEventListener('keydown',play)
  document.addEventListener('visibilitychange',visible);sync()
  return ()=>{off();cancelAnimationFrame(frame);players.forEach(v=>{v.audio.onended=null;v.audio.pause()})
