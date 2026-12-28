@@ -1,7 +1,7 @@
 import {Outfits,hints} from "./Outfits"
 import {Competence} from "./Competence"
 import {Checklist,Pause,Signals,FadePanel} from "./Journey"
-import {mastery,required} from "./Awards"
+import {mastery,required,UnlockedDetail} from "./Awards"
 import {Awards} from "./Awards"
 import {tr,useLanguage} from "./Language"
 import {Language} from "./Language"
@@ -219,7 +219,7 @@ function MapPanel() {
         <button className="close" aria-label={tr("Close")} onClick={close}>
           ×
         </button>
-        <div className="eyebrow">{tr("WORLD MAP / v1.0.0-rc.8 · FAST TRAVEL")}</div>
+        <div className="eyebrow">{tr("WORLD MAP / v1.0.0-rc.9 · FAST TRAVEL")}</div>
         <h2>{tr("Career Island")}</h2>
         <div className="timeline-map">
           {items.map(([z, icon, title, sub, ok], i) => (
@@ -276,7 +276,7 @@ function HUD() {
     skills = useGame((s) => s.toggleSkills),
     dialogue = useGame((s) => s.dialogue),
     setDialogue = useGame((s) => s.setDialogue),
-    achievement = useGame((s) => s.achievement),
+
     on = useGame((s) => s.powerOn),
     zone = useGame((s) => s.zone),
     cinematic = useGame((s) => s.cinematic);
@@ -307,7 +307,7 @@ function HUD() {
     window.addEventListener("pointerdown",clear,true)
     const f = (e: KeyboardEvent) => {
       const g=useGame.getState()
-      if(g.pause||g.settings||g.ending||g.quickCv||e.repeat)return
+      if(g.awardDetail||g.pause||g.settings||g.ending||g.quickCv||e.repeat)return
       if(e.code==='KeyR'&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.defaultPrevented&&
          !g.challenge&&!g.pet&&!g.seat&&!g.cinematic&&!g.skillsOpen&&!g.mapOpen&&
          !(e.target as HTMLElement)?.closest?.("select,textarea,input,dialog,[contenteditable=true]")){
@@ -367,7 +367,7 @@ function HUD() {
     <>
       <header className={"hud " + (!active ? "hud-idle" : "")}>
         <div className="brand">{tr("Felipe's")}<span>{tr(" Archipelago")}</span>
-          <small>{tr("v1.0.0-rc.8")}</small>
+          <small>{tr("v1.0.0-rc.9")}</small>
         </div>
         <div className="hud-actions">
           <button onClick={()=>useGame.setState({pause:true})} disabled={!!cinematic||celebrating} aria-label={es?"Pausa":"Pause"}><span className="pause-symbol" aria-hidden="true"/> Esc</button>
@@ -411,18 +411,46 @@ function HUD() {
           </div>
         </div>
       )}
+
+    </>
+  );
+}
+function AwardNotice({blocked}:{blocked:boolean}){
+ const es=useLanguage()==='es'
+ const achievement=useGame(g=>g.achievement),queue=useGame(g=>g.pendingAwards)
+ const awards=useGame(g=>g.unlocked),detail=useGame(g=>g.awardDetail)
+ const cinema=useGame(g=>!!g.cinematic)
+ const [hover,point]=useState(false),[focus,select]=useState(false)
+ const wait=blocked||cinema
+ useEffect(()=>{
+   if(wait||!achievement){point(false);select(false)}
+   if(wait)return
+   if(!achievement){
+     if(queue.length)useGame.setState({achievement:queue[0],pendingAwards:queue.slice(1)})
+     return
+   }
+   if(hover||focus)return
+   const id=setTimeout(()=>useGame.setState({achievement:null}),4200)
+   return ()=>clearTimeout(id)
+ },[wait,achievement,queue,hover,focus])
+ if(detail)return <UnlockedDetail id={detail} close={()=>useGame.setState({awardDetail:null})}/>
+ if(wait)return null
+ return <>
       {achievement && (
-        <div key={achievement} className="achievement achievement-v097">
+        <button type="button" key={achievement} className="achievement achievement-v097" aria-haspopup="dialog"
+          onPointerEnter={()=>point(true)} onPointerLeave={()=>point(false)}
+          onFocus={()=>select(true)} onBlur={()=>select(false)}
+          onClick={()=>useGame.setState({awardDetail:achievement,achievement:null})}>
           <span>🏆</span>
-          <div>
+          <span className="award-text">
             <small>{tr("ACHIEVEMENT UNLOCKED")} <span className="score-rise" key={awards.length}>{awards.filter(a=>required.includes(a)||a===mastery).length}/{required.length+1}</span></small>
             <b>{tr(achievement)}</b>
             <i />
-          </div>
-        </div>
+            <small>{es?'Ver descripción':'View details'} →</small>
+          </span>
+        </button>
       )}
-    </>
-  );
+ </>
 }
 function Soundscape() {
   const achievement = useGame((s) => s.achievement);
@@ -646,7 +674,7 @@ export default function App() {
   },[started])
   useEffect(()=>{document.fonts.ready.then(()=>setFonts(true))},[])
   const ending=useGame(g=>g.ending)
-  const blocked=useGame(g=>!!(g.pause||g.settings||g.ending||g.challenge||g.skillsOpen||g.quickCv||g.mapOpen))
+  const blocked=useGame(g=>!!(g.awardDetail||g.pause||g.settings||g.ending||g.challenge||g.skillsOpen||g.quickCv||g.mapOpen))
   const [hidden,hide]=useState(document.hidden)
   useEffect(()=>{
     const visibility=()=>{
@@ -697,7 +725,7 @@ export default function App() {
               </Physics>
             </Suspense>
           </Canvas>
-          {!started?<Boot ready={ready} fonts={fonts}/>:<><Signals/><HUD />{manual&&<Pause/>}{!blocked&&<Radar/>}{ending&&<Finale/>}
+          {!started?<Boot ready={ready} fonts={fonts}/>:<><Signals/><HUD /><AwardNotice blocked={paused}/>{manual&&<Pause/>}{!blocked&&<Radar/>}{ending&&<Finale/>}
           <Challenges />
 
           <FadePanel show={mapOpen}><MapPanel /></FadePanel>

@@ -66,7 +66,7 @@ export function Signals(){
  visits(useGame.getState().zone)
  const tick=()=>{
  const g=useGame.getState(),now=performance.now()
- if(!document.hidden&&!g.pause&&!g.settings&&!g.mapOpen&&!g.quickCv&&!g.skillsOpen&&!g.ending&&!g.cinematic)time+=Math.min(1200,now-last)
+ if(!document.hidden&&!g.awardDetail&&!g.pause&&!g.settings&&!g.mapOpen&&!g.quickCv&&!g.skillsOpen&&!g.ending&&!g.cinematic)time+=Math.min(1200,now-last)
  last=now
  }
  const write=()=>{try{if(time!==stored&&localStorage.getItem("felipe-exe-challenges-v1")){localStorage.setItem(clockKey,String(Math.floor(time)));stored=time}}catch{}}

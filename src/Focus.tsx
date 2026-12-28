@@ -62,7 +62,7 @@ function makeRegistry() {
       if (
         e.code !== "KeyE" ||
         e.repeat ||
-        g.pause || g.challenge || g.settings || g.ending ||
+        g.awardDetail || g.pause || g.challenge || g.settings || g.ending ||
         g.mapOpen ||
         g.quickCv ||
         g.skillsOpen ||
@@ -94,6 +94,13 @@ export function FocusProvider({ children }: { children: ReactNode }) {
   return <Context.Provider value={registry}>{children}</Context.Provider>;
 }
 export const useFocus = () => useContext(Context)!;
+// Check both target selection and E. Space and E can arrive in the same frame.
+export function useGroundSensor(p:number[],radius:number,run:()=>void,test:Test){
+  const flying=useGame(s=>s.flying)
+  const near=useSensor(p,radius,()=>{if(!useGame.getState().flying)run()},
+    (dx,dy,dz)=>!useGame.getState().flying&&test(dx,dy,dz))
+  return near&&!flying
+}
 export function useSensor(
   p: number[],
   radius: number,

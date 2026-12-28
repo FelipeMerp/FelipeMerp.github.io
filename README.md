@@ -1,4 +1,4 @@
-# Felipe’s Archipelago · v1.0.0-rc.8
+# Felipe’s Archipelago · v1.0.0-rc.9
 
 Usa Node 22.12 o posterior. Extrae el ZIP en una carpeta nueva. Desde la carpeta donde está package.json ejecuta:
 
@@ -68,3 +68,8 @@ El curso de dislexia de la UCAV aparece en Cursos y certificaciones. Ambos boton
 - El resumen final indica islas, trajes, logros y tiempo activo desde la RC8. El logro número 55 se concede automáticamente al tener los otros 54, también en partidas anteriores.
 - El idioma del enlace tiene prioridad sobre la preferencia guardada. En la primera visita, un navegador en español abre la web en español. Los demás usan inglés.
 - Se mantienen los archivos PDF de la RC7. La publicación en Pages utiliza el flujo actualizado del repositorio y ejecuta npm test antes de compilar.
+
+## RC.9
+
+- En vuelo se ocultan y bloquean las acciones de sentarse y acariciar. Al desactivar el vuelo se recuperan los controles de proximidad.
+- Pulsa un aviso de logro para consultar su descripción. Se puede cerrar con Esc, con la cruz o pulsando fuera. Los avisos esperan a que se cierre el reto y se muestran de uno en uno.

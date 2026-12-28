@@ -2,7 +2,7 @@ import {den,outdoors} from "./habitat"
 import {RigidBody,BallCollider,type RapierRigidBody} from "@react-three/rapier"
 import {useGame} from './store'
 import {useFrame} from '@react-three/fiber'
-import {useSensor} from './Focus'
+import {useGroundSensor} from './Focus'
 import {useMemo,useRef,useEffect} from "react"
 import {sculpt} from "./MarineMesh"
 import {coast} from "./coast"
@@ -92,7 +92,7 @@ function Friend({index,geo}:{index:number,geo:T.BufferGeometry}){
  const last=useRef({x:0,z:0})
  const evade=useRef({time:0,x:0,z:0})
  const active=useRef(0)
- const near=useSensor(pos,1.65,()=>{
+ const near=useGroundSensor(pos,1.65,()=>{
    const g=useGame.getState()
    if(g.pet||g.driving||g.seat)return
    evade.current.time=0

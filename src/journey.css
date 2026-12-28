@@ -40,3 +40,11 @@ dialog.task [role=alert]{line-height:1.5;color:#ffda9d}
 .score-rise{display:inline-block;color:#fff;animation:appear-rc .25s ease-out}
 .game .panel-live>.overlay>.panel{animation:appear-rc .2s ease-out}
 @media(prefers-reduced-motion:reduce){.game .panel-live>.overlay>.panel,.score-rise{animation:none}}
+.game button.achievement{cursor:pointer;pointer-events:auto;color:#f2fffc;text-align:left;border-radius:14px;font:inherit;max-width:90vw}
+.game button.achievement:hover,.game button.achievement:focus-visible{outline:2px solid #85ffce;outline-offset:3px}
+.game .achievement .award-text{display:grid;gap:4px;font-size:14px}
+.game .achievement .score-rise,.game .achievement small{font-size:11px}
+.game .achievement:before{pointer-events:none}
+.game .achievement:is(:hover,:focus) i{animation-play-state:paused}
+.game button.achievement{animation:notice-in .32s ease-out}
+@keyframes notice-in{from{opacity:0}to{opacity:1}}

@@ -47,6 +47,9 @@ type GameState = {
   cinematic: string | null;
   playerPosition: [number, number, number];
   dialogue: Dialogue;
+  flying:boolean;
+  awardDetail:string|null;
+  pendingAwards:string[];
   achievement: string | null;
   unlocked: string[];
   careerStep: number;
@@ -80,7 +83,7 @@ const read = (): Persisted => {
 import {oceanKeys} from './Ocean'
 const initial = read();
 initial.unlocked=initial.unlocked?.filter(key=>!key.startsWith('ARCADE: Sunken Antarctica'))
-let toastTimer:number|undefined
+
 const seen = (): Zone[] => {
   try {
     return JSON.parse(localStorage.getItem(SEEN_KEY) || "[]");
@@ -166,7 +169,7 @@ export const useGame = create<GameState>((set, get) => ({
   cinematic: null,
   playerPosition: [0, 1, 8],
   dialogue: null,
-  achievement: null,
+  flying:false,awardDetail:null,pendingAwards:[],achievement:null,
   unlocked: initial.unlocked || [],
   careerStep: initial.careerStep || 0,
   bristolStep: initial.bristolStep || 0,
@@ -220,7 +223,7 @@ export const useGame = create<GameState>((set, get) => ({
       unlocked.filter((x) => x.startsWith(prefix)).length;
     set({
       unlocked,
-      achievement: a,
+      pendingAwards:[...get().pendingAwards,a,...(explorer?['OCEAN EXPLORER']:[])],
       powerOn: unlocked.includes("FIRST SPARK"),
       careerStep: count("CAREER: "),
       bristolStep: count("BRISTOL: "),
@@ -232,13 +235,6 @@ export const useGame = create<GameState>((set, get) => ({
     else if(a===wreckAward)get().dress("Pirate")
     else if(a==="ARCADE: UFO · Signal repair")get().dress("Alien")
     persist(get);
-    clearTimeout(toastTimer)
-    toastTimer=window.setTimeout(()=>{
-      if(explorer){
-        set({achievement:'OCEAN EXPLORER'})
-        toastTimer=window.setTimeout(()=>set({achievement:null}),4200)
-      }else set({achievement:null})
-    },4200)
   },
 
   resetProgress: () => {

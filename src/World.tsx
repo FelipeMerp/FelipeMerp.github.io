@@ -54,7 +54,7 @@ import { finish } from "./Surfaces";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Exhibit } from "./Exhibits";
 import { Cloud, Birds } from "./Sky";
-import { FocusProvider, Label, useFocus, useSensor } from "./Focus";
+import { FocusProvider, Label, useFocus, useSensor, useGroundSensor } from "./Focus";
 import { useRapier, useBeforePhysicsStep } from "@react-three/rapier";
 import { Hill, Road } from "./Surfaces";
 import { Figure, type Motion } from "./Figure";
@@ -440,7 +440,7 @@ function Activity({
 }
 function Seat({ x, z, yaw }: { x: number; z: number; yaw: number }) {
   const seat = useGame((s) => s.seat);
-  const near = useSensor(
+  const near = useGroundSensor(
     [x, 0, z],
     1.85,
     () => useGame.setState({ seat: { x, z, yaw } }),
@@ -1520,20 +1520,20 @@ function Player() {
   const arriving=useRef(true)
   const impact=useRef({speed:0,stamp:0,x:0,y:0,z:0})
   const recover=useRef(0)
-  const flightSwitch=useRef(false)
+
   useEffect(()=>{
     const toggle=(e:KeyboardEvent)=>{
       if(e.code!=="Space"||e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented)return
       const g=useGame.getState()
-      if(g.pause||g.settings||g.ending||!g.started||g.zone!==zone||g.cinematic||g.driving||g.seat||g.pet||g.challenge||g.mapOpen||g.skillsOpen||g.quickCv||!g.wearSuit)return
+      if(g.awardDetail||g.pause||g.settings||g.ending||!g.started||g.zone!==zone||g.cinematic||g.driving||g.seat||g.pet||g.challenge||g.mapOpen||g.skillsOpen||g.quickCv||!g.wearSuit)return
       if((e.target as HTMLElement)?.closest?.("select,button,input,textarea,dialog,[contenteditable=true]"))return
       e.preventDefault()
-      flightSwitch.current=!flightSwitch.current
+      useGame.setState({flying:!g.flying})
       const p=body.current?.translation()
-      if(flightSwitch.current&&p&&p.y-coast(p.x,p.z).y<.55&&orbit.current.pitch>-.15)orbit.current.pitch=-.22
+      if(!g.flying&&p&&p.y-coast(p.x,p.z).y<.55&&orbit.current.pitch>-.15)orbit.current.pitch=-.22
     }
     const off=useGame.subscribe((g,prev)=>{
-      if(!g.wearSuit||g.driving||g.seat||g.cinematic||g.home!==prev.home||g.zone!==prev.zone)flightSwitch.current=false
+      if(g.flying&&(!g.wearSuit||g.driving||g.seat||g.cinematic||g.home!==prev.home||g.zone!==prev.zone))useGame.setState({flying:false})
     })
     window.addEventListener("keydown",toggle)
     return ()=>{off();window.removeEventListener("keydown",toggle)}
@@ -1670,7 +1670,7 @@ function Player() {
       cs = Math.cos(yaw),
       sn = Math.sin(yaw);
     const suit=!drive&&stateNow.wearSuit&&unlocked
-    const flying=flightSwitch.current&&suit
+    const flying=stateNow.flying&&suit
     // Brake with S. Heading stays aligned with the camera during lateral thrust.
     const elevation=THREE.MathUtils.clamp(-orbit.current.pitch,-1.42,1.42)
     const thrust=z>0||stateNow.mapOpen||stateNow.skillsOpen||stateNow.quickCv?0:1
