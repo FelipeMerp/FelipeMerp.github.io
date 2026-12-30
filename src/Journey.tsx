@@ -1,6 +1,7 @@
+import {storage,bounded,useSessionOnly} from './storage'
 import {useEffect,useRef,useState} from 'react'
 import {useLanguage,tr} from './Language'
-import {useGame,type Zone} from './store'
+import {useGame,type Zone,readZones,SAVE_KEY,SEEN_KEY} from './store'
 import './journey.css'
 
 const stops:Partial<Record<Zone,[string,string[],string,string]>>={
@@ -49,16 +50,19 @@ export function Pause(){
 
 export const clockKey='archipelago-active-ms'
 export function elapsed(){
- try{return Math.max(0,Number(localStorage.getItem(clockKey))||0)}catch{return 0}
+ return bounded(clockKey,0,Number.MAX_SAFE_INTEGER)
 }
 export function visits(zone:Zone){
  try{
- const visited=new Set<string>([...JSON.parse(localStorage.getItem('felipe-exe-cinematics-v099')||'[]'),...JSON.parse(localStorage.getItem('archipelago-visited')||'[]'),zone])
- localStorage.setItem('archipelago-visited',JSON.stringify([...visited]))
+ const visited=new Set<Zone>([...readZones(SEEN_KEY),...readZones('archipelago-visited'),zone])
+ storage.setItem('archipelago-visited',JSON.stringify([...visited]))
  return visited.size
  }catch{return 1}
 }
 export function Signals(){
+ const limited=useSessionOnly()
+ const [temporary,warn]=useState(false)
+ useEffect(()=>{const notify=()=>warn(true);window.addEventListener('progress-temporary',notify);return()=>window.removeEventListener('progress-temporary',notify)},[])
  const [save,set]=useState(0),[effect,flash]=useState({key:0,name:''})
  const es=useLanguage()==='es'
  useEffect(()=>{
@@ -69,7 +73,7 @@ export function Signals(){
  if(!document.hidden&&!g.awardDetail&&!g.pause&&!g.settings&&!g.mapOpen&&!g.quickCv&&!g.skillsOpen&&!g.ending&&!g.cinematic)time+=Math.min(1200,now-last)
  last=now
  }
- const write=()=>{try{if(time!==stored&&localStorage.getItem("felipe-exe-challenges-v1")){localStorage.setItem(clockKey,String(Math.floor(time)));stored=time}}catch{}}
+ const write=()=>{try{if(time!==stored&&storage.getItem(SAVE_KEY)){storage.setItem(clockKey,String(Math.floor(time)));stored=time}}catch{}}
  const id=setInterval(()=>{tick();if(time-stored>=5000)write()},500)
  const off=useGame.subscribe((g,p)=>{
  if(g.zone!==p.zone)visits(g.zone)
@@ -82,7 +86,7 @@ export function Signals(){
  document.addEventListener('visibilitychange',write)
  return()=>{off();clearInterval(id);clearTimeout(timer);window.removeEventListener('progress-saved',saved);window.removeEventListener('pagehide',write);document.removeEventListener('visibilitychange',write)}
  },[])
- return <>{save>0&&<div className="saved-rc" role="status">✓ {es?'Guardado':'Saved'}</div>}
+ return <>{(limited||temporary)?<div className="saved-rc session-only" role="status">{es?'No se puede guardar el progreso. Puedes seguir jugando durante esta sesión.':'Progress cannot be saved. You can keep playing in this session.'}</div>:save>0&&<div className="saved-rc" role="status">✓ {es?'Guardado':'Saved'}</div>}
  {effect.key>0&&<div key={effect.key} className={'veil '+effect.name} onAnimationEnd={()=>flash({key:0,name:''})}/>}</>
 }
 

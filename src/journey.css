@@ -48,3 +48,4 @@ dialog.task [role=alert]{line-height:1.5;color:#ffda9d}
 .game .achievement:is(:hover,:focus) i{animation-play-state:paused}
 .game button.achievement{animation:notice-in .32s ease-out}
 @keyframes notice-in{from{opacity:0}to{opacity:1}}
+.saved-rc.session-only{max-width:min(310px,80vw);font:13px/1.45 system-ui;color:#ffe8b5;right:12px;bottom:110px}

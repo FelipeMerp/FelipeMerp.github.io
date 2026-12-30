@@ -47,3 +47,11 @@ La prueba de rampas del 15 % comprueba que el vehículo despega una vez y aterri
 - Chromium con renderizado por software para la interfaz del juego. Se inyectaron estados de prueba para probar el fallo de CTI y el resumen con los logros completos. El tiempo acumulado anterior a la RC8 no se puede recuperar.
 - Navegación táctil emulada en 320×600, 390×844, 768×1024 y 1024×768.
 - Pendiente de validación externa: despliegue en GitHub Actions, sesión prolongada con GPU física, recorrido manual de todos los retos y prueba con usuarios nuevos.
+
+## RC11
+
+- Verificar la inicialización sin almacenamiento, las partidas heredadas, manipuladas o incompatibles y los fallos por cuota mediante npm test.
+- Ejecutar node tests/security.mjs antes de compilar y node tests/security.mjs --dist después.
+- Comprobar el arranque en navegador con almacenamiento denegado, el idioma del CV, las dos descargas, el mundo 3D, el worker de vegetación y la carga del MP3 local.
+- Confirmar que otra configuración de VITE_SITE_URL interrumpe la compilación.
+- Los flujos remotos, los permisos de la cuenta y las cabeceras finales necesitan comprobación en GitHub después de publicar.

@@ -1,10 +1,11 @@
+import {storage,bounded} from './storage'
 import {useGame,type Outfit} from './store'
 const tracks:Record<Outfit,[string,number]>={
  Normal:['normal',-27.7],Hero:['superheroe',-14.7],Pirate:['pirata',-14.6],
  Skeleton:['esqueleto',-6.9],Alien:['alien',-11.3],Statue:['estatua',-17.7]
 }
-export const level=(key:string,initial:number)=>Math.min(1,Math.max(0,Number(localStorage.getItem('felipe-'+key)??initial)/100||0))
-const bus=()=>localStorage.getItem('felipe-sound')==='off'?0:level('master',70)
+export const level=(key:string,initial:number)=>bounded('felipe-'+key,initial,100)/100
+const bus=()=>storage.getItem('felipe-sound')==='off'?0:level('master',70)
 export const effects=()=>bus()*level('effects',100)*.055/.7
 export function desktopMusic(){
  const players=new Map<Outfit,{audio:HTMLAudioElement,weight:number}>()

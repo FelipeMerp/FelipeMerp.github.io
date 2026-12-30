@@ -84,7 +84,7 @@ export function QuickCV({mobile=false,close,contact=false}:{mobile?:boolean;clos
         <h2>{tr("Felipe Mérida Palacios")}</h2>
         <p className="lead">{tr("Software Developer → Computer Science Teacher · Andalusia, Spain")}</p>
         <div className="cv-links">
-          {['es','en'].map(code=><a key={code} download href={'/Felipe-Merida-'+code+'.pdf?v=rc8'}>↓ PDF · {code.toUpperCase()}</a>)}
+          {['es','en'].map(code=><a key={code} download href={'/Felipe-Merida-'+code+'.pdf?v=rc11'}>↓ PDF · {code.toUpperCase()}</a>)}
           <button onClick={async()=>{try{await navigator.clipboard.writeText(link);copy(true);setTimeout(()=>copy(false),2400)}catch{prompt(es?'Enlace al CV':'CV link',link)}}}>{copied?(es?'Enlace copiado':'Link copied'):(es?'Copiar enlace al CV':'Copy CV link')}</button>
           {mobile&&location.search.includes("cv=")&&<a href="/">{es?'Inicio':'Home'}</a>}
         </div>

@@ -1,6 +1,7 @@
 import {version} from "./challenges"
 import {tr,useLanguage} from "./Language"
-import {dives} from "./Ocean"
+import {activities} from './catalog'
+export {activities} from './catalog'
 import {OceanGame} from "./OceanGames"
 import {Wreck,Treasure,Bones} from "./DiveGames"
 import { Celestial } from "./Celestial";
@@ -8,70 +9,6 @@ import { useEffect, useRef, useState } from "react";
 import type { Challenge } from "./challenges";
 import { useGame,ownsSkeleton } from "./store";
 import "./arcade.css";
-export const activities = [
-  [
-    "Electrical Workshop",
-    "Light all five indicators. Each switch toggles its lamp and its immediate neighbours.",
-  ],
-  [
-    "Algorithms Lab",
-    "Sort the numbers in ascending order. Select the smallest remaining value each time.",
-  ],
-  [
-    "Database Lab",
-    "Run SELECT * FROM teams WHERE points >= 8 AND active = 1. Select the matching rows, then submit.",
-  ],
-  [
-    "University of Córdoba",
-    "Match each Computer Engineering subject to its tool.",
-  ],
-  ["The English Pub", "Remember the order, then serve each item in sequence."],
-  [
-    "International House Bristol",
-    "Rebuild the sentence. Start with the capital letter and end with the full stop.",
-  ],
-  [
-    "IES Juan de la Cierva",
-    "Mark the class exercises. Choose the output for each snippet.",
-  ],
-  [
-    "Dabo · Cyber Lab",
-    "Spot the suspicious messages. Mark all attempts to steal personal data.",
-  ],
-  [
-    "ITEC · DAW Campus",
-    "Assemble the page from the outermost opening tag to the last closing tag. Put the heading inside the body.",
-  ],
-  [
-    "Minefield · Minesweeper",
-    "8 × 8 · 10 mines. Reveal all safe tiles. Right-click to flag a suspected mine.",
-  ],
-  [
-    "Orchard · Snake",
-    "Use arrows or WASD to steer. Eat 8 fruits without hitting the walls or your tail.",
-  ],
-  [
-    "Prism Break · Brick Breaker",
-    "Move the paddle with the mouse or arrow keys. Clear all bricks with three lives.",
-  ],
-  [
-    "Sun · Solar relay",
-    "Capture three pulses as the sun moves through the green band.",
-  ],
-  [
-    "Moon · Phase finder",
-    "Identify four lunar phases as seen from the northern hemisphere.",
-  ],
-  [
-    "Krypton · Crystal echo",
-    "Watch the five flashes and repeat the sequence. A crystal can flash twice.",
-  ],
- dives[0].slice(0,2),
- ["Shipwreck · Salvage","Turn each compass clockwise by clicking it. Recreate the course recorded in the log."],
- ["Treasure chest · Jeweller’s lock","Count the symbols in the inventory. Click the three dials to match each symbol’s count."],
- ["Lost sailor · Bone pairs","Find the four matching pairs. Select a new tile after a mismatch to continue."],
- ...dives.slice(1).map(a=>a.slice(0,2))
-];
 export function launch(game: number) {
   const [title, question] = activities[game];
   const state=useGame.getState(),award="ARCADE: "+title

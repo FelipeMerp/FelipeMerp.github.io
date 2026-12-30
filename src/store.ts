@@ -1,3 +1,4 @@
+import {storage,readJSON} from './storage'
 import type { Challenge } from "./challenges";
 import { create } from "zustand";
 
@@ -71,32 +72,42 @@ type GameState = {
 export const SAVE_KEY = "felipe-exe-challenges-v1",
   SEEN_KEY = "felipe-exe-cinematics-v099";
 
-const read = (): Persisted => {
-  try {
-    const current = localStorage.getItem(SAVE_KEY);
-    if (current) return JSON.parse(current);
-    return {};
-  } catch {
-    return {};
-  }
-};
 import {oceanKeys} from './Ocean'
-const initial = read();
-initial.unlocked=initial.unlocked?.filter(key=>!key.startsWith('ARCADE: Sunken Antarctica'))
-
-const seen = (): Zone[] => {
-  try {
-    return JSON.parse(localStorage.getItem(SEEN_KEY) || "[]");
-  } catch {
-    return [];
-  }
-};
+import {milestones,mastery,required} from './catalog'
+const zones:Zone[]=['beginning','university','developer-city','bristol','academy']
+export function readZones(key:string):Zone[]{
+ const raw=readJSON(key,1024)
+ return Array.isArray(raw)?zones.filter(z=>raw.includes(z)):[]
+}
+const seen=()=>readZones(SEEN_KEY)
+const version=1
+const raw=readJSON(SAVE_KEY)
+const valid=raw!==null&&typeof raw==='object'&&!Array.isArray(raw)
+const record:Record<string,unknown>=valid?raw as Record<string,unknown>:{}
+// Older saves had no version. Keep unknown future saves intact until reset.
+const future=record.version!==undefined&&record.version!==version
+function restore(data:Record<string,unknown>){
+ const entries=data.unlocked
+ const unlocked=Array.isArray(entries)?[...new Set(entries.filter((k):k is string=>typeof k==='string'&&milestones.includes(k)))]:[]
+ const count=(prefix:string)=>unlocked.filter(k=>k.startsWith(prefix)).length
+ const has=(k:string)=>unlocked.includes(k)
+ if(has(mastery)&&!required.every(has))unlocked.splice(unlocked.indexOf(mastery),1)
+ const careerStep=count('CAREER: '),bristolStep=count('BRISTOL: '),academyStep=count('TEACHING: ')
+ const powerOn=has('FIRST SPARK'),drowned=data.drowned===true
+ const maxZone=!powerOn?0:!has('HELLO, ENGINEER')?1:careerStep<5?2:!has('ENGLISH MODE ACTIVATED')?3:4
+ const zone=zones.slice(0,maxZone+1).find(z=>z===data.zone)??'beginning'
+ const skins:Outfit[]=['Normal','Hero','Pirate','Skeleton','Alien','Statue']
+ const requested=skins.find(s=>s===data.outfit)??(data.outfit===undefined&&data.wearSuit!==false?'Hero':'Normal')
+ const outfit=hasOutfit(requested,{unlocked,drowned})?requested:'Normal'
+ return {unlocked,zone,outfit,powerOn,drowned,careerStep,bristolStep,academyStep}
+}
 const persist = (get: any, extra: Persisted = {}) => {
   try {
-    localStorage.setItem(
+    if(future){window.dispatchEvent?.(new Event("progress-temporary"));return}
+    const stored=storage.setItem(
       SAVE_KEY,
       JSON.stringify({
-        drowned:get().drowned,outfit:get().outfit,wearSuit:get().wearSuit, powerOn: get().powerOn,
+        version,drowned:get().drowned,outfit:get().outfit,wearSuit:get().wearSuit, powerOn: get().powerOn,
         zone: get().zone,
         unlocked: get().unlocked,
         careerStep: get().careerStep,
@@ -105,7 +116,7 @@ const persist = (get: any, extra: Persisted = {}) => {
         ...extra,
       }),
     );
-    window.dispatchEvent?.(new Event("progress-saved"))
+    if(stored)window.dispatchEvent?.(new Event("progress-saved"))
   } catch {}
 };
 const titles: Record<Zone, [string, string]> = {
@@ -129,7 +140,7 @@ const cinema = (set: any, z: Zone, force = false) => {
   const [t, sub] = titles[z];
   set({ cinematic: `${z}|||${t}|||${sub}` });
   if (!seen().includes(z))
-    localStorage.setItem(SEEN_KEY, JSON.stringify([...seen(), z]));
+    storage.setItem(SEEN_KEY, JSON.stringify([...seen(), z]));
   cinemaTimer = window.setTimeout(() => set({ cinematic: null }), 5000);
 };
 export const skeletonAward="ARCADE: Lost sailor · Bone pairs"
@@ -140,7 +151,8 @@ export function hasOutfit(o:Outfit,s:Pick<GameState,"unlocked"|"drowned">){
   if(o==="Skeleton")return ownsSkeleton(s)
   return s.unlocked.includes(({Hero:"BRISTOL: Telephone box",Pirate:wreckAward,Alien:"ARCADE: UFO · Signal repair",Statue:statueAward})[o])
 }
-const savedOutfit=initial.outfit??(initial.wearSuit!==false&&initial.unlocked?.includes("BRISTOL: Telephone box")?"Hero":"Normal")
+const initial=restore(future?{}:record)
+const savedOutfit=initial.outfit
 export const useGame = create<GameState>((set, get) => ({
   returning:false,arrival:0,pet:null,driving:false,home:0,wearSuit:savedOutfit==="Hero"&&!!initial.unlocked?.includes("BRISTOL: Telephone box"),air:100,edge:"",
   outfit:savedOutfit,drowned:!!initial.drowned,
@@ -238,9 +250,9 @@ export const useGame = create<GameState>((set, get) => ({
   },
 
   resetProgress: () => {
-    localStorage.removeItem(SAVE_KEY);
-    localStorage.removeItem(SEEN_KEY);
-    localStorage.removeItem("archipelago-active-ms");localStorage.removeItem("archipelago-visited");
+    storage.removeItem(SAVE_KEY);
+    storage.removeItem(SEEN_KEY);
+    storage.removeItem("archipelago-active-ms");storage.removeItem("archipelago-visited");
 
     location.reload();
   },

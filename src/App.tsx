@@ -1,3 +1,7 @@
+import {configureTextBuilder} from "troika-three-text"
+// The default typesetter dynamically imports blob scripts, prohibited by CSP.
+configureTextBuilder({useWorker:false})
+import {storage,bounded} from './storage'
 import {Outfits,hints} from "./Outfits"
 import {Competence} from "./Competence"
 import {Checklist,Pause,Signals,FadePanel} from "./Journey"
@@ -219,7 +223,7 @@ function MapPanel() {
         <button className="close" aria-label={tr("Close")} onClick={close}>
           ×
         </button>
-        <div className="eyebrow">{tr("WORLD MAP / v1.0.0-rc.10 · FAST TRAVEL")}</div>
+        <div className="eyebrow">{tr("WORLD MAP / v1.0.0-rc.11 · FAST TRAVEL")}</div>
         <h2>{tr("Career Island")}</h2>
         <div className="timeline-map">
           {items.map(([z, icon, title, sub, ok], i) => (
@@ -367,7 +371,7 @@ function HUD() {
     <>
       <header className={"hud " + (!active ? "hud-idle" : "")}>
         <div className="brand">{tr("Felipe's")}<span>{tr(" Archipelago")}</span>
-          <small>{tr("v1.0.0-rc.10")}</small>
+          <small>{tr("v1.0.0-rc.11")}</small>
         </div>
         <div className="hud-actions">
           <button onClick={()=>useGame.setState({pause:true})} disabled={!!cinematic||celebrating} aria-label={es?"Pausa":"Pause"}><span className="pause-symbol" aria-hidden="true"/> Esc</button>
@@ -461,7 +465,7 @@ function Soundscape() {
   useEffect(() => {
     const playNote=(event:Event)=>{
       const {ctx,nodes}=refs.current
-      if(!ctx||localStorage.getItem("felipe-sound")==="off")return
+      if(!ctx||storage.getItem("felipe-sound")==="off")return
       const osc=ctx.createOscillator(),gain=ctx.createGain(),now=ctx.currentTime
       osc.type="triangle";osc.frequency.value=[261.63,293.66,329.63,349.23,392][(event as CustomEvent).detail]
       gain.gain.setValueAtTime(.001,now);gain.gain.exponentialRampToValueAtTime(.9,now+.025)
@@ -522,7 +526,7 @@ function Settings() {
   const open=useGame(g=>g.settings),setOpen=(settings:boolean)=>useGame.setState({settings}),
 
     [master, setMaster] = useState(
-      () => +(localStorage.getItem("felipe-master") || 70),
+      () => bounded('felipe-master',70,100),
     );
   useEffect(()=>{
     if(!open)return
@@ -538,7 +542,7 @@ function Settings() {
     reset = useGame((s) => s.resetProgress);
   const volume = (n: number) => {
     setMaster(n);
-    localStorage.setItem("felipe-master", String(n));
+    storage.setItem("felipe-master", String(n));
     dispatchEvent(new CustomEvent("felipe-audio-change", { detail: n }));
   };
   return (
@@ -553,7 +557,7 @@ function Settings() {
       {open && (
         <div className="settings-pop">
           <b>{tr("SETTINGS · RC")}</b><div className="settings-language">{tr("Language:")}<Language/></div>
-          <details className="credits"><summary>{tr("3D MODEL CREDITS")}</summary><p>{tr("Models adapted for scale, animation and performance.")}</p>{models.map(([name,url,author])=><p key={url}><a href={url} target="_blank" rel="noreferrer">{tr(name)}</a> — {tr(author)} · <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">{tr("CC BY 4.0")}</a></p>)}</details>
+          <details className="credits"><summary>{tr("3D MODEL CREDITS")}</summary><p>{tr("Models adapted for scale, animation and performance.")}</p>{models.map(([name,url,author])=><p key={url}><a href={url} target="_blank" rel="noreferrer">{tr(name)}</a> — {tr(author)} · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">{tr("CC BY 4.0")}</a></p>)}</details>
           <label className="outfitPicker">{tr("OUTFIT")}
           <select value={outfit} aria-disabled={driving} onMouseDown={e=>{if(driving){e.preventDefault();warn(true)}}}
            onKeyDown={e=>{if(driving&&e.key!=="Tab"&&e.key!=="Escape"){e.preventDefault();warn(true)}}}

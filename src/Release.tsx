@@ -1,3 +1,4 @@
+import {storage} from './storage'
 import {useEffect,useRef,useState} from 'react'
 import {useGame,hasOutfit,type Outfit} from './store'
 import {coast,sea} from "./coast"
@@ -9,9 +10,9 @@ import {level} from './Music'
 
 export function SoundControls(){
  const es=useLanguage()==='es'
- const [mute,toggle]=useState(localStorage.getItem('felipe-sound')==='off')
+ const [mute,toggle]=useState(storage.getItem('felipe-sound')==='off')
  function save(key:string,value:string){
-   localStorage.setItem('felipe-'+key,value)
+   storage.setItem('felipe-'+key,value)
    dispatchEvent(new Event('felipe-audio-change'))
  }
  return <><button aria-pressed={mute} onClick={()=>{toggle(!mute);save('sound',mute?'on':'off')}}>{mute?(es?'Activar sonido':'Unmute'):(es?'Silenciar':'Mute')}</button>

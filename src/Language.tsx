@@ -1,9 +1,10 @@
+import {storage} from './storage'
 import {create} from 'zustand'
 import {dives} from './Ocean'
 import words from './es.json'
 type Locale='es'|'en'
 const requested=new URLSearchParams(location.search).get('lang')
-const stored=localStorage.getItem('islands-locale')
+const stored=storage.getItem('islands-locale')
 const initial:Locale=requested==='es'||requested==='en'?requested:
  stored==='es'||stored==='en'?stored:/^es(-|$)/i.test(navigator.languages?.[0]||navigator.language)?'es':'en'
 const lang=create<{locale:Locale}>(()=>({locale:initial}))
@@ -16,7 +17,7 @@ apply(initial)
 export function Language(){
  const locale=useLanguage(),next=locale==='en'?'es':'en'
  return <button className="lang" type="button" lang={next} onClick={e=>{
- e.stopPropagation();apply(next);lang.setState({locale:next});localStorage.setItem('islands-locale',next)
+ e.stopPropagation();apply(next);lang.setState({locale:next});storage.setItem('islands-locale',next)
  }}><svg width="26" height="17" viewBox="0 0 30 20" aria-hidden="true" style={{verticalAlign:'middle',marginRight:8,borderRadius:2}}>
  {next==='es'?<><path fill="#c8102e" d="M0 0H30V20H0Z"/><path fill="#ffc400" d="M0 5H30V15H0Z"/><path fill="#ae1531" stroke="#fff" strokeWidth=".6" d="M7 8h4v4l-2 1-2-1Z"/><path stroke="#b10" d="M7 7h4"/></>:<><path fill="#012169" d="M0 0H30V20H0Z"/><path stroke="white" strokeWidth="4" d="M0 0L30 20M0 20L30 0"/><path stroke="#c8102e" strokeWidth="1.6" d="M0 0L30 20M0 20L30 0"/><path stroke="white" strokeWidth="7" d="M15 0V20M0 10H30"/><path stroke="#c8102e" strokeWidth="4" d="M15 0V20M0 10H30"/></>}
  </svg>{next==='es'?'Español':'English'}</button>

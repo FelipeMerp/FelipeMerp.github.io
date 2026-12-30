@@ -227,3 +227,46 @@ assert.ok(!required.includes(mastery))
 for(const key of [...oceanKeys,...activities.map(([t])=>'ARCADE: '+t),...offices.map(t=>'CAREER: '+t.title),...lessons.map(t=>'TEACHING: '+t.title),...[...bristol,phone].map(t=>'BRISTOL: '+t.title)])assert.ok(required.includes(key),key)
 for (const lang of ['es','en']) assert.ok(readFileSync('public/Felipe-Merida-'+lang+'.pdf').subarray(0,5).toString()==='%PDF-')
 console.log('RC8: 55 unique milestones, legacy keys, four locale cases and PDF headers OK')
+
+// RC11. Simulate restricted browser policies and malformed local state.
+const saved=new Map(data)
+const key='felipe-exe-challenges-v1'
+for(const raw of ['{','null','"x"','[]','{"unlocked":"ALL"}','x'.repeat(20000)]){
+ data.set(key,raw)
+ assert.deepEqual(restore().useGame.getState().unlocked,[])
+}
+data.set(key,JSON.stringify({outfit:'Hero',unlocked:['FIRST SPARK',null,5,'FIRST SPARK','bad'],drowned:'false',careerStep:999,zone:'academy',wearSuit:true}))
+const oldGame=restore().useGame.getState()
+assert.equal(oldGame.outfit,'Normal')
+assert.equal(oldGame.zone,'beginning')
+assert.equal(oldGame.careerStep,0)
+assert.equal(oldGame.drowned,false)
+assert.deepEqual(oldGame.unlocked,['FIRST SPARK'])
+data.set('visits','{"not":"an array"}')
+assert.deepEqual(restore().readZones('visits'),[])
+data.set('visits','["academy","academy",null,"other"]')
+assert.deepEqual(restore().readZones('visits'),['academy'])
+const prevStorage=globalThis.localStorage
+globalThis.window={setTimeout:()=>0,dispatchEvent:()=>true}
+data.set(key,'{"version":123}')
+restore().useGame.getState().unlock('FIRST SPARK')
+assert.equal(data.get(key),'{"version":123}')
+data.set(key,JSON.stringify({unlocked:['FIRST SPARK','BRISTOL: Telephone box'],outfit:'Hero',zone:'university'}))
+const legacy=restore().useGame.getState()
+assert.equal(legacy.outfit,'Hero')
+assert.equal(legacy.zone,'university')
+legacy.unlock('SKILL: WEB')
+assert.equal(JSON.parse(data.get(key)).version,1)
+for(const fail of ['get','set']){
+ const deny=()=>{throw new Error('Storage unavailable')}
+ if(fail==='get')Object.defineProperty(globalThis,'localStorage',{configurable:true,get:deny})
+ else Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:()=>null,setItem:deny,removeItem:deny}})
+ const m=restore()
+ m.useGame.getState().unlock('FIRST SPARK')
+ assert.ok(m.useGame.getState().powerOn)
+ m.useGame.getState().travelTo('university')
+ assert.equal(m.useGame.getState().zone,'university')
+}
+Object.defineProperty(globalThis,'localStorage',{configurable:true,writable:true,value:prevStorage})
+data.clear();saved.forEach((v,k)=>data.set(k,v))
+console.log('RC11: malformed, legacy and future saves, blocked storage and quota errors OK')

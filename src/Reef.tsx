@@ -257,15 +257,26 @@ export function prepareReef(low:boolean){
  const count=low?280:480
  const job=new Promise<T.BufferGeometry>(resolve=>{
    let worker:Worker
-   function fallback(){worker?.terminate();resolve(plants(count))}
+   let finished=false
+   const timeout=setTimeout(fallback,15000)
+   function stop(){finished=true;clearTimeout(timeout);worker?.terminate()}
+   function fallback(){
+     if(finished)return
+     stop()
+     try{resolve(plants(Math.min(count,100)))}catch{resolve(new T.BufferGeometry())}
+   }
    try{
      worker=new Worker(new URL('./reef.worker.ts',import.meta.url),{type:'module'})
      worker.onmessage=({data})=>{
+       if(finished)return
+       const attrs=['position','normal','color']
+       if(!attrs.every(k=>data?.[k] instanceof Float32Array&&data[k].length===data.position?.length&&data[k].length%3===0))return fallback()
        const geo=new T.BufferGeometry()
        for(const name of ['position','normal','color'])geo.setAttribute(name,new T.BufferAttribute(data[name],3))
-       worker.terminate()
+       stop()
        resolve(geo)
      }
+     worker.onmessageerror=fallback
      worker.onerror=fallback
      worker.postMessage(count)
    }catch{fallback()}

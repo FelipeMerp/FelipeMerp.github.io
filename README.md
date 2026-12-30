@@ -1,4 +1,4 @@
-# Felipe’s Archipelago · v1.0.0-rc.10
+# Felipe’s Archipelago · v1.0.0-rc.11
 
 Usa Node 22.12 o posterior. Extrae el ZIP en una carpeta nueva. Desde la carpeta donde está package.json ejecuta:
 
@@ -20,7 +20,7 @@ Para generar la web estática ejecuta `npm run build` y para probarla localmente
 
 ## Publicación
 
-Antes de la compilación final crea .env.production y define VITE_SITE_URL con el origen HTTPS definitivo. Sin dominio confirmado el proyecto no publica URL canónica ni sitemap con direcciones ficticias. Con el dominio configurado se generan robots.txt, sitemap.xml, la URL canónica y enlaces absolutos para las vistas previas. Configura la página 404 en el servidor.
+El origen de publicación predeterminado es https://felipemerp.github.io/. La compilación rechaza otros valores de VITE_SITE_URL. Si se cambia de dominio, hay que actualizar la lista de orígenes permitidos en vite.config.ts y su prueba. No incluyas secretos en variables VITE_.
 
 Revisa el correo y teléfono incluidos en ambos idiomas antes de publicar. Consulta RECURSOS.md para revisar atribuciones y licencias.
 
@@ -77,3 +77,9 @@ El curso de dislexia de la UCAV aparece en Cursos y certificaciones. Ambos boton
 ## RC.10
 
 Las tres ruedas del Boatmobile giran en función del desplazamiento. La hélice de popa invierte el giro en marcha atrás. Ambas animaciones se detienen al parar. Se conserva el modelo GLB original.
+
+## RC.11 · Seguridad
+
+Se mantiene el CV público y descargable en los dos idiomas. La aplicación puede continuar sin almacenamiento persistente. Las partidas anteriores se validan y se migran al guardar. Consulta SECURITY.md para ver el alcance y las opciones de GitHub que se configuran fuera del proyecto.
+
+Antes de publicar ejecuta, con Node.js 22, `node tests/security.mjs`, `npm ci`, `npm test`, `npm run build` y `node tests/security.mjs --dist`. El flujo de Pages ejecuta además la auditoría npm y la verificación de firmas.
