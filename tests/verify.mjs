@@ -2,7 +2,10 @@ import {build} from 'esbuild'
 import {strict as assert} from 'node:assert'
 import {readFileSync} from 'node:fs'
 import {createRequire} from 'node:module'
-const load=createRequire(import.meta.url)
+import * as three from 'three'
+const loadModule=createRequire(import.meta.url)
+// The test bundle uses CommonJS, but Three.js is moving to ESM-only.
+const load=id=>id==='three'?three:loadModule(id)
 const result=await build({stdin:{contents:'export * from "./src/store";export * from "./src/challenges";export * from "./src/Ocean";export * from "./src/coast";export * from "./src/swim";export * from "./src/drive";export * from "./src/Music";export * from "./src/habitat"',resolveDir:process.cwd()},bundle:true,external:['react','three'],write:false,platform:'node',format:'cjs'})
 const data=new Map()
 globalThis.localStorage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)}

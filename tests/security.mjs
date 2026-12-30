@@ -57,3 +57,10 @@ if(process.argv.includes('--dist')){
  }
 }
 console.log('Dependency integrity fields, workflow permissions, token patterns and policies OK')
+const checks=text('.github/workflows/compatibility.yml')
+assert.match(checks,/^  pull_request:$/m)
+assert.doesNotMatch(checks,/pull_request_target|: write|deploy-pages|upload-pages-artifact/)
+assert.match(checks,/persist-credentials: false/)
+for(const step of ['npm ci','npm test','npm run build','node tests/security.mjs --dist'])
+ assert.ok(checks.includes('run: '+step+'\n'),step)
+assert.deepEqual(Object.keys(lock.packages).filter(p=>p.endsWith('/troika-three-text')),['node_modules/troika-three-text'],'Drei and App must use the same text renderer')

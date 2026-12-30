@@ -55,3 +55,24 @@ La prueba de rampas del 15 % comprueba que el vehículo despega una vez y aterri
 - Comprobar el arranque en navegador con almacenamiento denegado, el idioma del CV, las dos descargas, el mundo 3D, el worker de vegetación y la carga del MP3 local.
 - Confirmar que otra configuración de VITE_SITE_URL interrumpe la compilación.
 - Los flujos remotos, los permisos de la cuenta y las cabeceras finales necesitan comprobación en GitHub después de publicar.
+
+## RC12 · Dependencias y compatibilidad
+
+Base RC11, commit 66689e6943c8537f58590849bcdb898f13887eef. Se aplicó la diferencia de cada propuesta por separado y se compararon los archivos resultantes con los identificadores de GitHub.
+
+| PR | Versión | Resultado local |
+|---|---|---|
+| 1 | checkout 7.0.1 | SHA oficial, action.yml y validación de seguridad |
+| 2 | setup-node 7.2.0 | SHA oficial, action.yml y validación de seguridad |
+| 3 | dependency-review-action 5.0.1 | SHA oficial, action.yml y validación de seguridad |
+| 4 | troika-three-text 0.54.0 | Tests y build correctos. Se unifica la copia de Drei para aplicar useWorker a la misma instancia |
+| 5 | Vite 8.4.6 | Build correcto. Los tests necesitaban esbuild, añadido como dependencia directa de desarrollo en la versión anterior 0.28.2 |
+| 6 | three y @types/three 0.188.0 | Tests y build correctos |
+| 7 | Zustand 5.1.1 | Tests y build correctos |
+| 8 | TypeScript 7.1.2 | Tests correctos. TS2882 al compilar CSS, resuelto con vite/client. Compilación repetida correctamente |
+
+Las versiones combinadas se probaron en Node 22.24.0. El banco de pruebas importa Three.js como módulo ES. npm audit completo y de producción sin vulnerabilidades detectadas. 136 firmas verificadas y 49 attestations en Linux.
+
+Chromium con renderizado por software en desarrollo y producción, almacenamiento denegado, vista móvil, cambio de idioma, descarga de los dos PDF, arranque de la primera isla, interfaz, worker y petición del audio local. Sin errores de consola ni infracciones CSP en este recorrido. Persisten avisos de tamaño de bundle y de APIs obsoletas de Three.Clock e inicialización de Rapier.
+
+Validación estática de los tres workflows y los parámetros de las acciones. Falta su ejecución remota en GitHub y un recorrido visual completo de las cinco islas en hardware real.

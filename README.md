@@ -1,4 +1,4 @@
-# Felipe’s Archipelago · v1.0.0-rc.11
+# Felipe’s Archipelago · v1.0.0-rc.12
 
 Usa Node 22.12 o posterior. Extrae el ZIP en una carpeta nueva. Desde la carpeta donde está package.json ejecuta:
 
@@ -83,3 +83,11 @@ Las tres ruedas del Boatmobile giran en función del desplazamiento. La hélice 
 Se mantiene el CV público y descargable en los dos idiomas. La aplicación puede continuar sin almacenamiento persistente. Las partidas anteriores se validan y se migran al guardar. Consulta SECURITY.md para ver el alcance y las opciones de GitHub que se configuran fuera del proyecto.
 
 Antes de publicar ejecuta, con Node.js 22, `node tests/security.mjs`, `npm ci`, `npm test`, `npm run build` y `node tests/security.mjs --dist`. El flujo de Pages ejecuta además la auditoría npm y la verificación de firmas.
+
+## RC.12 · Dependency Update & Compatibility
+
+Incluye las versiones propuestas en las PR #1 a #8 sobre la RC11. Para actualizar una copia de RC11 conserva la carpeta .git y copia el contenido del ZIP, incluida .github. Usa npm ci con Node 22.12 o posterior. No hace falta fusionar las propuestas antiguas para incorporar esas mismas versiones.
+
+El flujo Compatibilidad ejecuta instalación, pruebas y compilación en cada pull request hacia main. Solo recibe acceso de lectura. Puedes probarlo también desde Actions → Compatibilidad → Run workflow. Para convertir el resultado en requisito de fusión, configura la regla de rama correspondiente en GitHub después de la primera ejecución. El flujo de Pages sigue separado.
+
+La biblioteca de texto de Drei se unifica con la de App mediante overrides. Al actualizar Drei, verifica la configuración de los textos en el navegador y la política CSP. Consulta QA.md para el detalle de las pruebas.
