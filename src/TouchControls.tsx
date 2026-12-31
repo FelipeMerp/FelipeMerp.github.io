@@ -1,4 +1,4 @@
-import {useEffect,useRef,type PointerEvent} from 'react'
+import {useEffect,useState,useRef,type PointerEvent} from 'react'
 import {useGame} from './store'
 import {useLanguage} from './Language'
 import {key,tap,axis} from './touch'
@@ -58,8 +58,34 @@ export function TouchControls(){
  return <div className="touch-deck">
  {!seat&&<Pad/>}
  <div className="touch-actions">
- {!seat&&<button className="pace" aria-pressed={!!turbo} onClick={()=>tap('KeyR')}>{turbo===2?'Mega':drive||hero?'Turbo':es?'Correr':'Run'}</button>}
+ {!seat&&<button className="pace" aria-pressed={!!turbo} onPointerDown={e=>{e.preventDefault();tap('KeyR')}} onClick={e=>{if(e.detail===0)tap('KeyR')}}>{turbo===2?'Mega':drive||hero?'Turbo':es?'Correr':'Run'}</button>}
  {!seat&&!drive&&outfit!=='Statue'&&!(wet&&outfit==='Skeleton')&&<Jump label={jump}/>}
- {(drive||seat||prompt&&!/^(LOCKED|WALK THROUGH)/.test(prompt))&&<button className="use" onClick={()=>tap('KeyE')}>{drive?(es?'Bajar':'Exit'):seat?(es?'Levantar':'Stand'):(es?'Usar':'Use')}</button>}
+ {(drive||seat||prompt&&!/^(LOCKED|WALK THROUGH)/.test(prompt))&&<button className="use" onClick={()=>tap('KeyE')}>{drive?(es?'Bajar':'Exit'):seat?(es?'Levantar':'Stand'):(es?'Interactuar':'Interact')}</button>}
  </div></div>
+}
+
+export function FullScreen(){
+ const es=useLanguage()==='es'
+ const doc=document as Document & {webkitFullscreenElement?:Element;webkitExitFullscreen?:()=>void}
+ const root=doc.documentElement as HTMLElement & {webkitRequestFullscreen?:()=>void}
+ const active=()=>Boolean(doc.fullscreenElement||doc.webkitFullscreenElement)
+ const [full,setFull]=useState(active),[hint,setHint]=useState(false)
+ useEffect(()=>{
+   function update(){setFull(active());setHint(false)}
+   doc.addEventListener('fullscreenchange',update)
+   doc.addEventListener('webkitfullscreenchange',update)
+   return ()=>{doc.removeEventListener('fullscreenchange',update);doc.removeEventListener('webkitfullscreenchange',update)}
+ },[])
+ useEffect(()=>{if(hint){const t=setTimeout(()=>setHint(false),4200);return ()=>clearTimeout(t)}},[hint])
+ async function toggle(){
+   try{
+     if(active())await (doc.exitFullscreen||doc.webkitExitFullscreen)!.call(doc)
+     else await (root.requestFullscreen||root.webkitRequestFullscreen)!.call(root)
+   }catch{setHint(true)}
+ }
+ const title=full?(es?'Salir de pantalla completa':'Exit fullscreen'):(es?'Pantalla completa':'Fullscreen')
+ return <><button className="expand-view" aria-label={title} title={title} onClick={toggle}>
+ <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+ <path d={full?'M9 3v6H3m12-6v6h6M3 15h6v6m6 0v-6h6':'M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6'}/></svg>
+ </button>{hint&&<span className="expand-hint" role="status">{es?'Este navegador no permite la pantalla completa aquí.':'Fullscreen is unavailable in this browser here.'}</span>}</>
 }

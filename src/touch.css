@@ -86,3 +86,67 @@
 .touch-play .game .task pre{white-space:pre-wrap;overflow-wrap:anywhere}
 .touch-play .game .task input{user-select:text;-webkit-user-select:text}
 .touch-play .game .task header button{min-width:36px}
+
+/* RC14 · Keep HUD and dialogs inside the landscape safe area. */
+.touch-play .game{--award-top:clamp(64px,21dvh,108px);--award-width:min(310px,41vw)}
+.touch-play .game header.hud{right:calc(40px + var(--right))}
+.touch-play .game .hud-actions button,.touch-play .game .settings-button{height:35px;min-height:35px;padding:0 clamp(5px,1vw,9px);font-size:clamp(10px,1.55vw,12px);letter-spacing:0}
+.touch-play .game .hud-actions button:is(:first-child,[aria-label]){min-width:35px}
+.touch-play .game .settings-button{font-size:19px;width:35px}
+.touch-play .game .settings-pop{top:46px;padding:9px;max-height:calc(100dvh - 52px);font-size:13px}
+.touch-play .game .settings-pop button,.touch-play .break-menu button{padding:7px 10px;font-size:13px;min-height:35px}
+.touch-play .expand-hint{position:absolute;top:42px;right:0;padding:10px;background:#08212f;border-radius:10px;font:13px/1.3 system-ui}
+.touch-play .game .touch-actions .use{width:106px}
+.touch-play .game button.achievement{position:fixed;inset:var(--award-top) auto auto var(--left);transform:none;animation:none;width:var(--award-width);min-width:0;max-height:40dvh;padding:9px 36px 9px 9px;gap:7px;overflow:hidden}
+.touch-play .game .achievement .award-text{gap:2px;overflow-wrap:anywhere}
+.touch-play .game .achievement .award-text b{font:700 13px/1.2 system-ui}
+.touch-play .game .achievement .award-text small,.touch-play .game .achievement .score-rise{font:10px/1.2 system-ui}
+.touch-play .game .achievement i{margin-top:3px;animation-play-state:running}
+.touch-play .game .dismiss-award{position:fixed;z-index:116;top:var(--award-top);left:calc(var(--left) + var(--award-width) - 38px);width:38px;height:38px;padding:0;border:0;background:transparent;color:#afffe9;font:24px/1 system-ui;pointer-events:auto}
+.touch-play .game .overlay .panel,.touch-play .game dialog.task{padding:10px 14px;font-size:14px;line-height:1.28}
+.touch-play .game dialog.task{width:min(86vw,670px);max-width:calc(100vw - var(--left) - var(--right))}
+.touch-play .game .panel h2,.touch-play .game .task h2,.touch-play .break-menu h2{font-size:19px;line-height:1.15;margin:4px 0}
+.touch-play .game .task p{margin:5px 0;font-size:13px;line-height:1.3}
+.touch-play .game .task header button{width:36px;height:34px;padding:0;text-align:center}
+.touch-play .game .task small{font-size:11px}
+.touch-play .game .task form{display:grid;grid-template-columns:1fr minmax(140px,34%);gap:7px}
+.touch-play .game .task pre{grid-column:1/-1;font:14px/1.28 monospace;padding:7px;margin:0}
+.touch-play .game .task input{min-width:0;margin:0;padding:7px;font:16px/1.25 monospace}
+.touch-play .game .task button.confirm,.touch-play .game .task .choices button{font-size:13px;min-height:37px;padding:6px 9px;margin:4px 0 0}
+.touch-play .game .task form button.confirm{margin:0}
+.touch-play .game .task .choices b{margin-right:7px}
+.touch-play .task :is(.tiles,.lights,.gear,.pattern,.oceanKeys,.locks,.berg,.harvest){gap:5px;margin:5px auto}
+.touch-play .task :is(.gear,.oceanKeys) button{width:auto;padding:6px;font-size:18px;margin:0;text-align:center}
+.touch-play .task :is(.harvest,.tiles,.lights) button{padding:5px;margin:0;min-height:34px;text-align:center}
+.touch-play .task .tiles button.crystal{font-size:23px}
+.touch-play .task .arcade{height:auto;touch-action:none}
+@media(max-height:440px){
+ .touch-play .game .task:has(.locks,.berg,.tiles,.lights,.harvest){display:grid;grid-template-columns:36% 1fr;gap:4px 10px;align-content:safe center}
+ .touch-play .game .task:has(.locks,.berg,.tiles,.lights,.harvest):not([open]){display:none}
+ .touch-play .game .task:has(.locks,.berg,.tiles,.lights,.harvest)>*{grid-column:1}
+ .touch-play .game .task:is(:has(.locks,.berg,.tiles,.lights,.harvest))>:is(.locks,.berg,.tiles,.lights,.harvest){grid-area:1/2/10/3;align-self:center;width:100%;margin:auto}
+ .touch-play .game .task:is(:has(.locks,.berg))>:is(.locks,.berg){width:min(68dvh,100%)}
+ .touch-play .game .task:has(.locks,.berg,.tiles,.lights,.harvest) header small{display:none}
+ .touch-play .game .overlay .panel{font-size:13px}
+}
+.touch-play .game .task .choices{display:grid;gap:3px 6px}
+.touch-play .game .task .choices:has(>:nth-child(8)){grid-template-columns:repeat(4,minmax(0,1fr))}
+.touch-play .game .task .choices button{overflow-wrap:anywhere}
+.touch-play .game .task:has(>button[aria-pressed]+button[aria-pressed]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:7px}
+.touch-play .game .task:has(>button[aria-pressed]+button[aria-pressed]):not([open]){display:none}
+.touch-play .game .task:has(>button[aria-pressed]+button[aria-pressed])>:not(button[aria-pressed]){grid-column:1/-1}
+.touch-play .game .task>button[aria-pressed]{padding:6px;margin-top:4px;min-height:36px;font-size:13px}
+@media(max-height:440px){
+ .touch-play .game .task:has(.locks){grid-template-columns:49% 1fr;gap:2px 8px}
+ .touch-play .game .task:has(.locks) pre{padding:4px;font-size:12px}
+ .touch-play .game .task:has(.locks) h2{font-size:17px}
+}
+@media(max-height:350px){
+ .touch-play .game dialog.task{padding:7px 10px}
+ .touch-play .game .task :is(.solarLine,.lunarDisc,.pattern,.gear){margin:3px auto}
+ .touch-play .game .task h2{font-size:17px;margin:2px 0}
+ .touch-play .game .task p{margin:3px 0}
+ .touch-play .game .task header button{height:32px}
+ .touch-play .game .task .tiles button{min-height:32px;padding:4px}
+ .touch-play .game .task .gear button{padding:4px}
+}

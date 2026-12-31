@@ -223,7 +223,7 @@ function MapPanel() {
         <button className="close" aria-label={tr("Close")} onClick={close}>
           ×
         </button>
-        <div className="eyebrow">{tr("WORLD MAP / v1.0.0-rc.13 · FAST TRAVEL")}</div>
+        <div className="eyebrow">{tr("WORLD MAP / v1.0.0-rc.14 · FAST TRAVEL")}</div>
         <h2>{tr("Career Island")}</h2>
         <div className="timeline-map">
           {items.map(([z, icon, title, sub, ok], i) => (
@@ -371,9 +371,10 @@ function HUD() {
     <>
       <header className={"hud " + (!active ? "hud-idle" : "")}>
         <div className="brand">{tr("Felipe's")}<span>{tr(" Archipelago")}</span>
-          <small>{tr("v1.0.0-rc.13")}</small>
+          <small>{tr("v1.0.0-rc.14")}</small>
         </div>
         <div className="hud-actions">
+          {touchMode()&&<FullScreen/>}
           <button onClick={()=>useGame.setState({pause:true})} disabled={!!cinematic||celebrating} aria-label={es?"Pausa":"Pause"}><span className="pause-symbol" aria-hidden="true"/>{!touchMode()&&" Esc"}</button>
           <button onClick={map}>{touchMode()?(es?"Mapa":"Map"):tr("MAP [M]")}</button>
           <button onClick={skills}>{touchMode()?(es?"Habilidades":"Skills"):tr("SKILLS [K]")}</button>
@@ -433,13 +434,14 @@ function AwardNotice({blocked}:{blocked:boolean}){
      if(queue.length)useGame.setState({achievement:queue[0],pendingAwards:queue.slice(1)})
      return
    }
-   if(hover||focus)return
+   if(!touchMode()&&(hover||focus))return
    const id=setTimeout(()=>useGame.setState({achievement:null}),4200)
    return ()=>clearTimeout(id)
  },[wait,achievement,queue,hover,focus])
  if(detail)return <UnlockedDetail id={detail} close={()=>useGame.setState({awardDetail:null})}/>
  if(wait)return null
  return <>
+      {achievement && touchMode()&&<button className="dismiss-award" aria-label={es?'Cerrar logro':'Dismiss achievement'} onClick={()=>useGame.setState({achievement:null})}>×</button>}
       {achievement && (
         <button type="button" key={achievement} className="achievement achievement-v097" aria-haspopup="dialog"
           onPointerEnter={()=>point(true)} onPointerLeave={()=>point(false)}
@@ -657,8 +659,8 @@ function Boot({ready,fonts}:{ready:boolean,fonts:boolean}){
   return <Intro ready={pct}/>
 }
 import {SoundControls,Progress,Finale,Radar,complete} from "./Release"
-import {desktopMusic,effects} from "./Music"
-import {TouchControls} from './TouchControls'
+import {desktopMusic,touchMusic,effects} from "./Music"
+import {TouchControls,FullScreen} from './TouchControls'
 import {touchMode} from './touch'
 export default function App({touch=false,portrait=false}:{touch?:boolean;portrait?:boolean}) {
   const [ready,setReady]=useState(false),[fonts,setFonts]=useState(false)
@@ -667,7 +669,7 @@ export default function App({touch=false,portrait=false}:{touch?:boolean;portrai
     mapOpen = useGame((s) => s.mapOpen),
     skillsOpen = useGame((s) => s.skillsOpen);
   const quality="AUTO"
-  useEffect(()=>touch?undefined:desktopMusic(),[touch])
+  useEffect(()=>touch?touchMusic():desktopMusic(),[touch])
   const manual=useGame(g=>g.pause)
   useEffect(()=>{
     function award(){
@@ -703,7 +705,15 @@ export default function App({touch=false,portrait=false}:{touch?:boolean;portrai
     const start=performance.now(),pet=useGame.getState().pet
     return ()=>{if(pet&&useGame.getState().pet===pet)pet.paused=(pet.paused||0)+performance.now()-start}
   },[paused])
-  const effective = touch ? "LOW" : quality === "AUTO" ? autoQuality() : quality;
+  const pixelRatio=()=>Math.max(1,Math.min(devicePixelRatio,2,Math.sqrt(2300000/(innerWidth*innerHeight))))
+  const [density,setDensity]=useState(()=>touch?pixelRatio():1)
+  useEffect(()=>{
+    if(!touch)return
+    const resize=()=>setDensity(pixelRatio())
+    window.addEventListener('resize',resize)
+    return ()=>window.removeEventListener('resize',resize)
+  },[touch])
+  const effective = touch ? "MEDIUM" : quality === "AUTO" ? autoQuality() : quality;
   const dpr =
     effective === "LOW"
       ? [0.7, 1]
@@ -715,9 +725,9 @@ export default function App({touch=false,portrait=false}:{touch?:boolean;portrai
       <KeyboardControls map={controls}>
         <main className="game">
           <Canvas onCreated={({gl})=>{gl.domElement.addEventListener("webglcontextlost",()=>{useGame.setState({started:false});location.replace("?cv=1")},{once:true})}} frameloop={paused?"never":"always"} fallback={<a className="cv-safe" href="?cv=1">{tr("VIEW QUICK CV")}</a>}
-            shadows={effective !== "LOW"}
+            shadows={!touch && effective !== "LOW"}
             camera={{ position: [9, 10, 13], fov: 48 }}
-            dpr={dpr as [number, number]}
+            dpr={touch?density:dpr as [number, number]}
             gl={{
               antialias: effective !== "LOW",
               powerPreference: "high-performance",

@@ -1,3 +1,4 @@
+import {touchMode} from './touch'
 import {Kind} from './Journey'
 import {version} from "./challenges"
 import {tr,useLanguage} from "./Language"
@@ -146,7 +147,7 @@ function Panel({ task }: { task: Challenge }) {
   useEffect(() => {
     const dialog = ref.current!;
     dialog.showModal();
-    dialog.querySelector<HTMLInputElement>("input")?.focus({preventScroll:true});
+    if(!touchMode())dialog.querySelector<HTMLInputElement>("input")?.focus({preventScroll:true});
     return () => dialog.close();
   }, []);
   function win() {
@@ -179,7 +180,7 @@ function Panel({ task }: { task: Challenge }) {
     >
       <header>
         <small>{tr("Felipe's Archipelago　 /　 ")}{tr(done ? "COMPLETE" : "CHALLENGE")}</small>
-        <button aria-label={tr("Close")} onClick={close}>
+        <button autoFocus={touchMode()} aria-label={tr("Close")} onClick={close}>
           ×
         </button>
       </header>
@@ -215,7 +216,7 @@ function Panel({ task }: { task: Challenge }) {
             >
               <pre>{tr(task.code)}</pre>
               <input
-                autoFocus
+                autoFocus={!touchMode()}
                 aria-label={tr("Answer")}
                 autoComplete="off" autoCapitalize="none" autoCorrect="off" enterKeyHint="done"
                 spellCheck={false}

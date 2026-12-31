@@ -16,7 +16,7 @@ export function SoundControls(){
    dispatchEvent(new Event('felipe-audio-change'))
  }
  return <><button aria-pressed={mute} onClick={()=>{toggle(!mute);save('sound',mute?'on':'off')}}>{mute?(es?'Activar sonido':'Unmute'):(es?'Silenciar':'Mute')}</button>
- {['music','effects'].map((key,i)=>key==='music'&&document.documentElement.classList.contains('touch-play')?null:<label className="volume" key={key}>{(es?['Música','Efectos']:['Music','Effects'])[i]}
+ {['music','effects'].map((key,i)=><label className="volume" key={key}>{(es?['Música','Efectos']:['Music','Effects'])[i]}
  <input type="range" min="0" max="100" defaultValue={Math.round(100*level(key,100))} onChange={e=>save(key,e.target.value)}/></label>)}</>
 }
 const suits:Outfit[]=['Normal','Hero','Pirate','Skeleton','Alien','Statue']

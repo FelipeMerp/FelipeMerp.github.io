@@ -82,3 +82,9 @@ Validación estática de los tres workflows y los parámetros de las acciones. F
 Probar el CV en vertical, el giro antes de cargar el mundo, la vuelta a vertical durante la partida y la reanudación. Verificar el joystick junto al arrastre de cámara, la liberación de botones al abrir paneles, el zoom con dos dedos y el cambio de botones según el traje. Revisar cables, Serpiente, ladrillos y banderas del Buscaminas. En PC confirmar que la entrada principal continúa abriendo el mundo con teclado y ratón.
 
 Las pruebas de navegador realizadas con Chromium y controles táctiles emulados no certifican el rendimiento de dispositivos físicos ni el comportamiento de Safari iOS.
+
+## RC14 · Controles táctiles
+- En horizontal, mantener el joystick hacia arriba y pulsar Correr con otro dedo. Comprobar que la velocidad cambia una sola vez por toque.
+- Abrir y salir de pantalla completa, comprobar la X de un logro y abrir su descripción tocando la tarjeta.
+- Probar una respuesta escrita sin teclado inicial y volver a probar con el teclado abierto manualmente.
+- Verificar música al pulsar Jugar, silencio en CV, pausa y cambios de traje. Probar también en dispositivos físicos con y sin soporte de pantalla completa.

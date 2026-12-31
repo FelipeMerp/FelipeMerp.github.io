@@ -1,4 +1,4 @@
-# Felipe’s Archipelago · v1.0.0-rc.13
+# Felipe’s Archipelago · v1.0.0-rc.14
 
 Usa Node 22.12 o posterior. Extrae el ZIP en una carpeta nueva. Desde la carpeta donde está package.json ejecuta:
 
@@ -92,11 +92,11 @@ El flujo Compatibilidad ejecuta instalación, pruebas y compilación en cada pul
 
 La biblioteca de texto de Drei se unifica con la de App mediante overrides. Al actualizar Drei, verifica la configuración de los textos en el navegador y la política CSP. Consulta QA.md para el detalle de las pruebas.
 
-## RC.13 · Juego táctil
+## RC.14 · Juego táctil
 
 En móviles y tablets la entrada sigue siendo el CV. Pulsa Explorar el mundo 3D y gira el dispositivo en horizontal. Si la pantalla no gira, revisa el bloqueo de orientación del sistema. La vista vertical interrumpe el mundo 3D hasta que vuelvas a horizontal. Desde Pausa puedes volver al CV.
 
 - Mueve el mando izquierdo para caminar, conducir, girar o retroceder. Arrastra la escena para orientar la cámara y usa dos dedos sobre la escena para cambiar el zoom.
 - Usa los botones de la derecha para cambiar de velocidad, interactuar y saltar. Mantén Subir para nadar o toca Volar para alternar el vuelo del héroe. Los botones dependen del traje y de la acción disponible.
 - Desliza sobre Serpiente, arrastra la pala en el juego de ladrillos y alterna Abrir / Marcar en Buscaminas.
-- La vista táctil usa el perfil gráfico LOW y conserva la música desactivada. Requiere WebGL 2. El CV sigue disponible al margen del juego.
+- La vista táctil usa calidad media con resolución adaptable y sin sombras dinámicas. La música empieza al tocar Jugar. Usa el icono de las esquinas para activar la pantalla completa si el navegador lo permite. Requiere WebGL 2. El CV sigue disponible al margen del juego.
