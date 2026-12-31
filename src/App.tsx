@@ -130,11 +130,11 @@ function Intro({ready}:{ready:number}){
           <p>{tr("Explore a five-chapter 3D career journey, or open the recruiter-friendly CV immediately.")}</p>
         </div>
         <div className="intro-actions">
-          <button disabled={ready < 100} onClick={start}>{tr("EXPLORE 3D WORLD ")}<b>↵</b>
+          <button disabled={ready < 100} onClick={start}>{touchMode()?(english?"Play":"Jugar"):tr("EXPLORE 3D WORLD ")}<b>↵</b>
           </button>
           <button className="secondary" onClick={toggleCv}>{tr("VIEW QUICK CV")}</button>
         </div>
-        <small>{english?"WASD MOVE · R TOGGLE RUN · E INTERACT":"WASD MOVERSE · R ACTIVAR/DESACTIVAR CARRERA · E INTERACTUAR"}</small>
+        <small>{touchMode()?(english?"Left thumb to move · Drag to look · Pinch to zoom":"Pulgar izquierdo para moverte · Arrastra para mirar · Pellizca para zoom"):english?"WASD MOVE · R TOGGLE RUN · E INTERACT":"WASD MOVERSE · R ACTIVAR/DESACTIVAR CARRERA · E INTERACTUAR"}</small>
       </div>
     </div>
   );
@@ -223,7 +223,7 @@ function MapPanel() {
         <button className="close" aria-label={tr("Close")} onClick={close}>
           ×
         </button>
-        <div className="eyebrow">{tr("WORLD MAP / v1.0.0-rc.12 · FAST TRAVEL")}</div>
+        <div className="eyebrow">{tr("WORLD MAP / v1.0.0-rc.13 · FAST TRAVEL")}</div>
         <h2>{tr("Career Island")}</h2>
         <div className="timeline-map">
           {items.map(([z, icon, title, sub, ok], i) => (
@@ -371,12 +371,12 @@ function HUD() {
     <>
       <header className={"hud " + (!active ? "hud-idle" : "")}>
         <div className="brand">{tr("Felipe's")}<span>{tr(" Archipelago")}</span>
-          <small>{tr("v1.0.0-rc.12")}</small>
+          <small>{tr("v1.0.0-rc.13")}</small>
         </div>
         <div className="hud-actions">
-          <button onClick={()=>useGame.setState({pause:true})} disabled={!!cinematic||celebrating} aria-label={es?"Pausa":"Pause"}><span className="pause-symbol" aria-hidden="true"/> Esc</button>
-          <button onClick={map}>{tr("MAP [M]")}</button>
-          <button onClick={skills}>{tr("SKILLS [K]")}</button>
+          <button onClick={()=>useGame.setState({pause:true})} disabled={!!cinematic||celebrating} aria-label={es?"Pausa":"Pause"}><span className="pause-symbol" aria-hidden="true"/>{!touchMode()&&" Esc"}</button>
+          <button onClick={map}>{touchMode()?(es?"Mapa":"Map"):tr("MAP [M]")}</button>
+          <button onClick={skills}>{touchMode()?(es?"Habilidades":"Skills"):tr("SKILLS [K]")}</button>
           <button onClick={cv}>{tr("QUICK CV")}</button>
         </div>
       </header>
@@ -515,7 +515,7 @@ function SwimStatus(){
  const air=useGame(s=>s.air),edge=useGame(s=>s.edge)
  const driving=useGame(s=>s.driving)
  const swimming=useGame(s=>needsAir(s.outfit,s.driving)&&(s.playerPosition[1]<-2.25||s.air<100))
- return <div className="swimStatus">{edge&&<button type="button" onClick={()=>useGame.setState(s=>({home:s.home+1,edge:"",driving:false,prompt:null}))}>{tr(edge)}<br/><small>{tr(edge.startsWith("The Moon")?"Altitude limit · Descend to continue":"Island boundary · Turn back")}</small><br/>{tr("Return to island centre ↩")}</button>}{swimming&&<label>{tr("OXYGEN　")}<progress aria-label={tr("Oxygen")} max={100} value={air} style={{accentColor:air<25?"#ff8b67":"#6affde"}}/>{!driving&&tr("SPACE ↑")}</label>}</div>
+ return <div className="swimStatus">{edge&&<button type="button" onClick={()=>useGame.setState(s=>({home:s.home+1,edge:"",driving:false,prompt:null}))}>{tr(edge)}<br/><small>{tr(edge.startsWith("The Moon")?"Altitude limit · Descend to continue":"Island boundary · Turn back")}</small><br/>{tr("Return to island centre ↩")}</button>}{swimming&&<label>{tr("OXYGEN　")}<progress aria-label={tr("Oxygen")} max={100} value={air} style={{accentColor:air<25?"#ff8b67":"#6affde"}}/>{!touchMode()&&!driving&&tr("SPACE ↑")}</label>}</div>
 }
 function Settings() {
   useLanguage();
@@ -658,14 +658,16 @@ function Boot({ready,fonts}:{ready:boolean,fonts:boolean}){
 }
 import {SoundControls,Progress,Finale,Radar,complete} from "./Release"
 import {desktopMusic,effects} from "./Music"
-export default function App() {
+import {TouchControls} from './TouchControls'
+import {touchMode} from './touch'
+export default function App({touch=false,portrait=false}:{touch?:boolean;portrait?:boolean}) {
   const [ready,setReady]=useState(false),[fonts,setFonts]=useState(false)
   const started = useGame((s) => s.started),
     quickCv = useGame((s) => s.quickCv),
     mapOpen = useGame((s) => s.mapOpen),
     skillsOpen = useGame((s) => s.skillsOpen);
   const quality="AUTO"
-  useEffect(()=>desktopMusic(),[])
+  useEffect(()=>touch?undefined:desktopMusic(),[touch])
   const manual=useGame(g=>g.pause)
   useEffect(()=>{
     function award(){
@@ -695,13 +697,13 @@ export default function App() {
     })
     return ()=>{off();document.removeEventListener('visibilitychange',visibility);window.removeEventListener('blur',blur)}
   },[])
-  const paused=blocked||hidden
+  const paused=blocked||hidden||portrait
   useEffect(()=>{
     if(!paused)return
     const start=performance.now(),pet=useGame.getState().pet
     return ()=>{if(pet&&useGame.getState().pet===pet)pet.paused=(pet.paused||0)+performance.now()-start}
   },[paused])
-  const effective = quality === "AUTO" ? autoQuality() : quality;
+  const effective = touch ? "LOW" : quality === "AUTO" ? autoQuality() : quality;
   const dpr =
     effective === "LOW"
       ? [0.7, 1]
@@ -736,7 +738,7 @@ export default function App() {
           <FadePanel show={skillsOpen}><Skills /></FadePanel>
           <Cinematic />
           <SwimStatus/><Settings />
-          <Soundscape /></>}{quickCv&&<QuickCV close={useGame.getState().toggleCv}/>}
+          {touch&&!paused&&<TouchControls/>}<Soundscape /></>}{quickCv&&<QuickCV close={useGame.getState().toggleCv}/>}
 
         </main>
       </KeyboardControls>

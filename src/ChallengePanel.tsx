@@ -191,7 +191,8 @@ function Panel({ task }: { task: Challenge }) {
         </>
       ) : (
         <>
-          <p>{tr(task.question)}</p>
+          <p>{document.documentElement.classList.contains('touch-play')&&[9,10,11].includes(task.game??-1)?
+ (document.documentElement.lang==='es'?['Alterna entre abrir y marcar. Evita las 10 minas.','Desliza sobre el tablero para girar.','Arrastra sobre el tablero para mover la pala.']:['Switch between reveal and flag. Avoid 10 mines.','Swipe on the board to turn.','Drag on the board to move the paddle.'])[task.game!-9]:tr(task.question)}</p>
           {task.game !== undefined ? (
             <Arcade id={task.game} win={win} />
           ) : task.title === wiring.title ? (
@@ -216,7 +217,7 @@ function Panel({ task }: { task: Challenge }) {
               <input
                 autoFocus
                 aria-label={tr("Answer")}
-                autoComplete="off"
+                autoComplete="off" autoCapitalize="none" autoCorrect="off" enterKeyHint="done"
                 spellCheck={false}
                 value={value}
                 onChange={(e) => {

@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react'
 import {tr,Language,useLanguage} from './Language'
 import {Resume} from './Resume'
-export function QuickCV({mobile=false,close,contact=false}:{mobile?:boolean;close?:()=>void;contact?:boolean}) {
+export function QuickCV({mobile=false,playable=false,close,contact=false}:{mobile?:boolean;playable?:boolean;close?:()=>void;contact?:boolean}) {
   const es=useLanguage()==='es'
   const pane=useRef<HTMLDivElement>(null)
   const [up,setUp]=useState(false)
@@ -88,7 +88,9 @@ export function QuickCV({mobile=false,close,contact=false}:{mobile?:boolean;clos
           <button onClick={async()=>{try{await navigator.clipboard.writeText(link);copy(true);setTimeout(()=>copy(false),2400)}catch{prompt(es?'Enlace al CV':'CV link',link)}}}>{copied?(es?'Enlace copiado':'Link copied'):(es?'Copiar enlace al CV':'Copy CV link')}</button>
           {mobile&&location.search.includes("cv=")&&<a href="/">{es?'Inicio':'Home'}</a>}
         </div>
-        {mobile&&!location.search.includes("cv=")&&<aside className="desktop-note">
+        {playable?<a className="enter-mobile" href={'?play=1&lang='+(es?'es':'en')}>
+ <strong>{es?'Explorar el mundo 3D':'Explore the 3D world'} <span>→</span></strong>
+ <small>{es?'Juega en móvil o tablet en horizontal. Recomendado en PC con teclado y ratón.':'Play in landscape on mobile or tablet. A PC with keyboard and mouse is recommended.'}</small></a>:mobile&&!location.search.includes("cv=")&&<aside className="desktop-note">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
             <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M8 21h8M2 13h20"/>
           </svg>

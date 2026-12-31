@@ -1,3 +1,4 @@
+import {axis} from './touch'
 import {driveStep,suspension,steer,traction} from './drive'
 import {useFootprint,sidestep,outdoors} from "./habitat"
 import {ascent,swimPitch} from './swim'
@@ -1472,15 +1473,33 @@ function Player() {
     y: 0,
   });
   useEffect(() => {
+    const fingers=new Map<number,PointerEvent>()
     const down = (e: PointerEvent) => {
       if ((e.target as HTMLElement)?.tagName !== "CANVAS" || e.button !== 0)
         return;
+      if(e.pointerType==='touch'){
+        if(!(e.target as Element).closest('.game>div')||useGame.getState().challenge)return
+        fingers.set(e.pointerId,e)
+        ;(e.target as Element).setPointerCapture(e.pointerId)
+      }
       orbit.current.drag = true;
       orbit.current.x = e.clientX;
       orbit.current.y = e.clientY;
     };
     const move = (e: PointerEvent) => {
-      if (!orbit.current.drag) return;
+      if (!orbit.current.drag) return
+      if(e.pointerType==='touch'){
+        const last=fingers.get(e.pointerId)
+        if(!last)return
+        fingers.set(e.pointerId,e)
+        const other=[...fingers.values()].find(p=>p.pointerId!==e.pointerId)
+        if(other){
+          const dist=(p:PointerEvent)=>Math.hypot(p.clientX-other.clientX,p.clientY-other.clientY)
+          orbit.current.distance=THREE.MathUtils.clamp(orbit.current.distance+(dist(last)-dist(e))*.045,3.25,26)
+          return
+        }
+        orbit.current.x=last.clientX;orbit.current.y=last.clientY
+      }
       const dx = e.clientX - orbit.current.x,
         dy = e.clientY - orbit.current.y;
       orbit.current.x = e.clientX;
@@ -1492,7 +1511,13 @@ function Player() {
         1.42,
       );
     };
-    const up = () => (orbit.current.drag = false);
+    const up = (e:PointerEvent) => {
+      if(e.pointerType==='touch'&&!fingers.delete(e.pointerId))return
+      orbit.current.drag=fingers.size>0
+    };
+    const clearDrag=()=>{fingers.clear();orbit.current.drag=false}
+    window.addEventListener('blur',clearDrag)
+    window.addEventListener('orientationchange',clearDrag)
     const wheel = (e: WheelEvent) => {
       if ((e.target as HTMLElement)?.tagName !== "CANVAS") return;
       orbit.current.distance = THREE.MathUtils.clamp(
@@ -1503,12 +1528,14 @@ function Player() {
     };
     addEventListener("pointerdown", down);
     addEventListener("pointermove", move);
-    addEventListener("pointerup", up);
+    addEventListener("pointerup", up);addEventListener("pointercancel",up)
     addEventListener("wheel", wheel, { passive: true });
     return () => {
+      window.removeEventListener('blur',clearDrag)
+      window.removeEventListener('orientationchange',clearDrag)
       removeEventListener("pointerdown", down);
       removeEventListener("pointermove", move);
-      removeEventListener("pointerup", up);
+      removeEventListener("pointerup", up);removeEventListener("pointercancel",up)
       removeEventListener("wheel", wheel);
     };
   }, []);
@@ -1663,8 +1690,8 @@ function Player() {
           : (get() as any),
       v = rb.linvel(),
       p = rb.translation();
-    const x = Number(!!k.right) - Number(!!k.left),
-      z = Number(!!k.backward) - Number(!!k.forward);
+    const x = axis.x || (Number(!!k.right) - Number(!!k.left)),
+      z = axis.z || (Number(!!k.backward) - Number(!!k.forward));
     rig.step.set(x, 0, z).normalize();
     const yaw = orbit.current.yaw,
       cs = Math.cos(yaw),

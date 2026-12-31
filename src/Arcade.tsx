@@ -1,3 +1,4 @@
+import {tap,touchMode} from './touch'
 import {version} from "./challenges"
 import {tr,useLanguage} from "./Language"
 import {activities} from './catalog'
@@ -231,6 +232,7 @@ function Match({ win, id }: Props & { id: number }) {
 }
 function Mines({ win }: Props) {
   useLanguage();
+  const [flag,flagMode]=useState(false)
   const cells = Array.from({ length: 64 }, (_, i) => i);
   const near = (i: number) =>
     cells.filter(
@@ -267,6 +269,7 @@ function Mines({ win }: Props) {
           ? "Mine hit"
           : `Flags ${flags.length}/10 · Safe ${opened.length}/54`)}
       </small>
+      {touchMode()&&<button aria-pressed={flag} onClick={()=>flagMode(!flag)}>{flag?'⚑ ':'○ '}{document.documentElement.lang==='es'?flag?'Marcar':'Abrir':flag?'Flag':'Reveal'}</button>}
       <div className="mines">
         {cells.map((i) => {
           const n = near(i).filter((j) => mines.includes(j)).length;
@@ -275,7 +278,7 @@ function Mines({ win }: Props) {
               aria-label={tr("Tile " + (i + 1))}
               key={i}
               disabled={opened.includes(i)}
-              onClick={() => click(i)}
+              onClick={e=>flag?e.currentTarget.dispatchEvent(new MouseEvent("contextmenu",{bubbles:true,cancelable:true})):click(i)}
               onContextMenu={(e) => {
                 e.preventDefault();
                 if (!lost && !opened.includes(i))
@@ -447,10 +450,11 @@ function Action({ id, win }: Props & { id: number }) {
         }
       }
     }
+    const orientation=touchMode()?matchMedia('(orientation: portrait)'):null
     function render(t: number) {
       let dt = Math.min(0.09, (t - last) / 1000);
       last = t;
-      if (!status)
+      if (!status && !orientation?.matches)
         while (dt > 0 && live) {
           const s = Math.min(0.006, dt);
           tick(s);
@@ -507,7 +511,15 @@ function Action({ id, win }: Props & { id: number }) {
   }, [status, snake]);
   return (
     <>
-      <canvas className="arcade" width={320} height={240} ref={ref} />
+      <canvas onPointerDown={e=>{if(!touchMode())return
+        const c=e.currentTarget,x=e.clientX,y=e.clientY
+        c.setPointerCapture(e.pointerId)
+        if(snake)c.onpointerup=p=>{
+          const dx=p.clientX-x,dy=p.clientY-y
+          if(Math.hypot(dx,dy)>8)tap(Math.abs(dx)>Math.abs(dy)?dx>0?'ArrowRight':'ArrowLeft':dy>0?'ArrowDown':'ArrowUp')
+        }
+        else c.dispatchEvent(new PointerEvent('pointermove',{clientX:x}))
+      }} className="arcade" width={320} height={240} ref={ref} />
       {status && (
         <button className="confirm" onClick={() => set("")}>
           {tr(status)}

@@ -76,3 +76,9 @@ Las versiones combinadas se probaron en Node 22.24.0. El banco de pruebas import
 Chromium con renderizado por software en desarrollo y producción, almacenamiento denegado, vista móvil, cambio de idioma, descarga de los dos PDF, arranque de la primera isla, interfaz, worker y petición del audio local. Sin errores de consola ni infracciones CSP en este recorrido. Persisten avisos de tamaño de bundle y de APIs obsoletas de Three.Clock e inicialización de Rapier.
 
 Validación estática de los tres workflows y los parámetros de las acciones. Falta su ejecución remota en GitHub y un recorrido visual completo de las cinco islas en hardware real.
+
+## RC13
+
+Probar el CV en vertical, el giro antes de cargar el mundo, la vuelta a vertical durante la partida y la reanudación. Verificar el joystick junto al arrastre de cámara, la liberación de botones al abrir paneles, el zoom con dos dedos y el cambio de botones según el traje. Revisar cables, Serpiente, ladrillos y banderas del Buscaminas. En PC confirmar que la entrada principal continúa abriendo el mundo con teclado y ratón.
+
+Las pruebas de navegador realizadas con Chromium y controles táctiles emulados no certifican el rendimiento de dispositivos físicos ni el comportamiento de Safari iOS.

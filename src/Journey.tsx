@@ -35,7 +35,8 @@ export function Pause(){
  return <dialog ref={ref} className="break-menu" aria-labelledby="break-title" onCancel={e=>{e.preventDefault();back()}}
  onClick={e=>{if(e.target===ref.current)back()}}>
  <section><small>Felipe’s Archipelago</small><h2 id="break-title">{help?(es?'Controles':'Controls'):(es?'Pausa':'Paused')}</h2>
- {help?<><p>WASD · {es?'Moverse o conducir':'Move or drive'}</p><p>E · {es?'Interactuar o bajar':'Interact or exit'}</p>
+ {help&&document.documentElement.classList.contains('touch-play')?<><p>{es?'Arrastra el mando izquierdo para caminar o conducir. Arrastra la escena para mirar y pellizca para ajustar el zoom.':'Drag the left stick to walk or drive. Drag the scene to look around and pinch to zoom.'}</p>
+ <p>{es?'Usar permite interactuar. Alterna la velocidad con Correr o Turbo. Mantén Subir para nadar o pulsa Volar para alternar el vuelo.':'Tap Use to interact. Run or Turbo cycles speed. Hold Rise to swim up or tap Fly to toggle flight.'}</p><button onClick={back}>{es?'Volver':'Back'}</button></>:help?<><p>WASD · {es?'Moverse o conducir':'Move or drive'}</p><p>E · {es?'Interactuar o bajar':'Interact or exit'}</p>
  <p>R · {es?'Correr, megaturbo y normal. El traje normal a pie solo permite correr.':'Run, mega boost, normal. On foot the normal outfit only supports running.'}</p>
  <p>{es?'Espacio · Saltar, subir al nadar o alternar vuelo con el héroe. La estatua no salta.':'Space · Jump, surface when swimming or toggle hero flight. Statues cannot jump.'}</p>
  <p>{es?'Arrastra para girar la cámara. Usa la rueda para acercarla.':'Drag to rotate. Scroll to zoom.'}</p>
@@ -44,6 +45,7 @@ export function Pause(){
  <button onClick={()=>show(true)}>{es?'Controles':'Controls'}</button>
  <button onClick={()=>useGame.setState({pause:false,mapOpen:true})}>{es?'Mapa':'Map'}</button>
  <button onClick={()=>useGame.setState({pause:false,settings:true})}>{tr('Settings')}</button>
+ {document.documentElement.classList.contains('touch-play')&&<button onClick={()=>location.assign('./')}>{es?'Volver al CV':'Back to CV'}</button>}
  <button onClick={()=>location.reload()}>{es?'Volver a la portada':'Return to title'}</button></>}
  </section></dialog>
 }

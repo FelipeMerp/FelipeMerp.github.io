@@ -1,0 +1,88 @@
+.phone-cv a.enter-mobile{display:grid;gap:6px;margin:18px 0;padding:16px 18px;border-radius:16px;background:linear-gradient(125deg,#174a49,#0b2536);border:1px solid #5ae9ca99;color:#e3fcff;text-decoration:none}
+.enter-mobile strong{color:#8effdf;font:700 17px/1.3 system-ui}.enter-mobile strong span{float:right}
+.enter-mobile small{font:14px/1.4 system-ui;color:#d9ebef}
+.touch-play{--left:max(12px,env(safe-area-inset-left));--right:max(12px,env(safe-area-inset-right));--foot:max(13px,env(safe-area-inset-bottom));overscroll-behavior:none}
+.touch-play .game{height:100dvh;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.touch-play .game canvas,.touch-deck,.touch-play .wiring{touch-action:none}
+.rotate-device[open]{background:radial-gradient(ellipse at top,#113743,#07111e);color:white;display:grid;place-items:center;text-align:center;margin:0;padding:24px;width:100vw;max-width:none;height:100dvh;max-height:none;border:0}
+.rotate-device span{font:70px system-ui;color:#79ffda}.rotate-device a{display:inline-block;margin-top:24px;color:#84ffdd;padding:12px}
+.touch-play .game .controls-hint,.touch-play .game .brand,.touch-play .cinematic-skip,.touch-play .actionprompt kbd,.touch-play .intro-copy,.touch-play .scanlines,.touch-play .boot-line,.touch-play .intro-actions b{display:none!important}
+.touch-play .game .intro{padding:10px;overflow:auto;align-items:safe center}
+.touch-play .intro .boot-card{padding:18px 30px;width:min(560px,90vw);min-height:0;margin:auto}
+.touch-play .boot-card h1{font-size:clamp(23px,8vh,44px);margin:8px 0}
+.touch-play .boot-card .tagline,.touch-play .boot-card .boot-progress,.touch-play .boot-card .intro-actions{margin:12px auto}
+.touch-play .intro-actions{display:flex;flex-direction:row;gap:10px}
+.touch-play .intro-actions button{font-size:12px;min-height:42px;padding:8px}
+.touch-play .intro .boot-card>small{font-size:11px;display:block}
+.touch-play .game header.hud{position:fixed;inset:8px calc(48px + var(--right)) auto auto;display:flex;width:auto;padding:0;opacity:1;transform:none}
+.touch-play .game .hud-actions{display:flex;gap:4px;flex-wrap:nowrap}
+.touch-play .game .hud-actions button,.touch-play .game .settings-button{display:inline-flex;align-items:center;justify-content:center;min-height:38px;height:38px;font-size:12px;padding:0 10px;margin:0}
+.touch-play .game .settings-button{top:8px;right:var(--right);width:40px;font-size:21px}
+.touch-play .game .settings-pop{top:50px;right:var(--right);max-height:calc(100dvh - 60px);overflow:auto;padding:12px}
+.touch-play .game .mission{position:fixed;top:10px;left:var(--left);max-width:31vw;padding:8px 10px;pointer-events:none}
+.touch-play .mission small,.touch-play .mission .route-list,.touch-play .mission .active-speed{display:none}
+.touch-play .game .mission b{font-size:12px;line-height:1.2}
+.touch-play .game .radar{inset:54px var(--right) auto auto;width:clamp(53px,19vh,105px);height:auto;pointer-events:none}
+.touch-deck{position:fixed;inset:0;z-index:32;pointer-events:none}
+.stick,.touch-actions button,.skip-touch{pointer-events:auto;background:#061922bb;color:#f2fffc;border:1px solid #a7fce28c;box-shadow:0 4px 16px #0004;backdrop-filter:blur(4px);touch-action:none}
+.stick{display:grid;place-items:center;width:clamp(96px,29vh,150px);aspect-ratio:1;border-radius:50%;position:absolute;bottom:var(--foot);left:calc(var(--left) + 10px);background:radial-gradient(circle,#9effe32b 0 42%,#04192280 44%)}
+.stick span{width:42%;aspect-ratio:1;border-radius:50%;background:#a2ffe4;box-shadow:0 2px 12px #1129;pointer-events:none}
+.touch-actions{position:absolute;bottom:var(--foot);right:var(--right);width:150px;height:118px}
+.touch-actions button,.skip-touch{position:absolute;font:bold 13px system-ui;padding:0;border-radius:24px;min-height:44px;width:76px;text-align:center}
+.touch-actions .lift{bottom:0;right:0;height:65px;border-radius:36px}
+.touch-actions .pace{bottom:0;right:82px;width:68px}
+.touch-actions .use{right:12px;bottom:72px;background:#86ffdb;color:#032723;width:92px}
+.touch-actions button:active,.touch-actions button[aria-pressed=true]{background:#fbd88c;color:#16232a}
+.skip-touch{position:fixed;bottom:var(--foot);right:var(--right);width:120px;z-index:999}
+.touch-play .game .actionprompt,.touch-play .game .actionprompt.raised{position:fixed;inset:auto auto var(--foot) 50%;max-width:40vw;white-space:normal;transform:translateX(-50%);font-size:12px;padding:7px 10px;line-height:1.25}
+.touch-play .actionprompt .kind{display:none}
+.touch-play .game .dialogue,.touch-play .game .achievement{inset:54px auto auto 50%;transform:translateX(-50%);animation:none;max-width:53vw;max-height:55dvh;overflow:auto;padding:10px;font-size:13px}
+.touch-play .game .swimStatus{top:54px;bottom:auto;left:50%;transform:translateX(-50%);max-width:47vw}
+.touch-play .game .overlay{padding:8px var(--right) 8px var(--left);align-items:center}
+.touch-play .game .overlay .panel,.touch-play dialog:not(.rotate-device){max-height:94dvh;max-width:92vw;min-height:0;overflow:auto;overscroll-behavior:contain}
+.touch-play .game .overlay .panel,.touch-play .task{padding:16px 20px}
+.touch-play .panel .close{min-width:40px;min-height:40px}
+.touch-play .game .skill-tree{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.touch-play .panel h2,.touch-play .task h2,.touch-play .break-menu h2{font-size:21px;margin:6px 0}
+.touch-play .task p{margin:6px 0;font-size:14px}.touch-play .task input{font-size:16px}
+.touch-play .task:has(.arcade,.mines,.wiring){width:min(90vw,780px);display:grid;grid-template-columns:34% 1fr;gap:6px 14px;align-content:center}
+.touch-play .task:is(:has(.arcade,.mines,.wiring)):not([open]){display:none}
+.touch-play .task:has(.arcade,.mines,.wiring)>*{grid-column:1}
+.touch-play .task:has(.arcade,.mines,.wiring)>:is(.arcade,.mines,.wiring){grid-area:1/2/9/3;align-self:center;max-height:79dvh;width:min(100%,77dvh);margin:auto}
+.touch-play .task:has(.arcade) .arcade{width:min(100%,98dvh)}
+.touch-play .task:has(.wiring) .wiring{width:100%}
+.touch-play .task .mines button{min-height:0;font-size:14px}
+.touch-play .task .confirm{margin:4px 0;min-height:36px;padding:6px}
+.touch-play .task .choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+.touch-play .task .choices button{padding:9px;font-size:14px}
+.touch-play .game .saved-rc{pointer-events:none;top:53px;bottom:auto;max-width:45vw;font-size:11px}
+.touch-play .task:has(.arcade,.mines,.wiring){align-content:safe center;padding:12px 16px}
+.touch-play .task:has(.arcade,.mines,.wiring) header small{font-size:0}
+.touch-play .task:has(.arcade,.mines,.wiring) header{position:absolute;top:8px;right:8px;z-index:2}
+.touch-play .task:has(.arcade,.mines,.wiring) header button{width:34px;height:34px}
+.touch-play .task:has(.arcade,.mines,.wiring)>:is(.arcade,.mines,.wiring){max-width:calc(100% - 38px);margin-left:0}
+.touch-play .task:has(.mines)>button{padding:7px;margin:0}
+.touch-play .task:has(.wiring) h2{line-height:1.15}
+.touch-play .task .wiring{height:clamp(184px,58dvh,310px)}
+.touch-play .task .wiring div{width:16%}.touch-play .task .wiring button{width:100%;min-width:36px}
+.touch-play .game .radar{pointer-events:none!important}
+.touch-play .game .hud-actions button:first-child{min-width:40px}
+.touch-play .game .settings-pop input,.touch-play .game .settings-pop select{font-size:16px}
+.touch-play .break-menu section{padding:14px;gap:6px}
+.touch-play .game .overlay .panel .close{position:sticky;float:right;top:0;right:0;z-index:4}
+.touch-play .game .saved-rc{left:50%;right:auto;transform:translateX(-50%)}
+.touch-play .game .actionprompt{pointer-events:none}
+@media(max-height:350px){
+.touch-play .task:has(.arcade,.mines,.wiring) p{line-height:1.25}
+.touch-play .game .mission{font-size:10px}
+.touch-play .boot-card .lang{position:static;float:right}
+.touch-play .boot-card h1{clear:both}
+}
+.touch-play .intro-actions button{flex:1}
+.touch-play .task .wiring div{min-width:36px}
+.touch-play .game .panel{background-color:#0a1c29f7}
+.touch-play .game button{touch-action:manipulation}
+.touch-play .game .touch-actions button,.touch-play .game .wiring button{touch-action:none}
+.touch-play .game .task pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.touch-play .game .task input{user-select:text;-webkit-user-select:text}
+.touch-play .game .task header button{min-width:36px}
