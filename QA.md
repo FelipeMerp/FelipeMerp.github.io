@@ -1,4 +1,6 @@
-# Control de la candidata
+# Control de calidad · v1.0.0
+
+La versión estable conserva el código de juego y los recursos de la RC15. Los resultados históricos y las pruebas manuales pendientes se detallan a continuación.
 
 Se probó el arranque en Chromium con WebGL por software. El recorrido automatizado cargó las cinco islas con desbloqueos simulados. También se mostró el panel de cierre. No equivale a resolver los retos a mano. La prueba web del CV verificó la flecha, el detalle de experiencia y la recuperación si no se descarga el módulo 3D.
 
