@@ -88,3 +88,9 @@ Las pruebas de navegador realizadas con Chromium y controles táctiles emulados 
 - Abrir y salir de pantalla completa, comprobar la X de un logro y abrir su descripción tocando la tarjeta.
 - Probar una respuesta escrita sin teclado inicial y volver a probar con el teclado abierto manualmente.
 - Verificar música al pulsar Jugar, silencio en CV, pausa y cambios de traje. Probar también en dispositivos físicos con y sin soporte de pantalla completa.
+
+## RC15 · Teclado en cinemáticas
+- Mantener Espacio al omitir una introducción y comprobar que el personaje sigue en el suelo. Soltar y volver a pulsar para saltar.
+- Repetir con el héroe y verificar que omitir no activa el vuelo.
+- La prueba de regresión de npm test comprueba el consumo del evento inicial y sus repeticiones, la siguiente pulsación y la pérdida de foco.
+- Se selecciona PCF explícitamente. Se recalcularon los límites de los glifos de Font Awesome 4.7 conservando contornos y métricas.

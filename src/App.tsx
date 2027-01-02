@@ -1,3 +1,4 @@
+import {cinematicInput} from './cinematicInput'
 import {configureTextBuilder} from "troika-three-text"
 // The default typesetter dynamically imports blob scripts, prohibited by CSP.
 configureTextBuilder({useWorker:false})
@@ -223,7 +224,7 @@ function MapPanel() {
         <button className="close" aria-label={tr("Close")} onClick={close}>
           ×
         </button>
-        <div className="eyebrow">{tr("WORLD MAP / v1.0.0-rc.14 · FAST TRAVEL")}</div>
+        <div className="eyebrow">{tr("WORLD MAP / v1.0.0-rc.15 · FAST TRAVEL")}</div>
         <h2>{tr("Career Island")}</h2>
         <div className="timeline-map">
           {items.map(([z, icon, title, sub, ok], i) => (
@@ -371,7 +372,7 @@ function HUD() {
     <>
       <header className={"hud " + (!active ? "hud-idle" : "")}>
         <div className="brand">{tr("Felipe's")}<span>{tr(" Archipelago")}</span>
-          <small>{tr("v1.0.0-rc.14")}</small>
+          <small>{tr("v1.0.0-rc.15")}</small>
         </div>
         <div className="hud-actions">
           {touchMode()&&<FullScreen/>}
@@ -592,19 +593,7 @@ function Settings() {
 }
 function Cinematic() {
   useLanguage();
-  const value = useGame((s) => s.cinematic),
-    end = useGame((s) => s.endCinematic);
-  useEffect(() => {
-    if (!value) return;
-    const f = (e: KeyboardEvent) => {
-      if (e.code === "Space") {
-        e.preventDefault();
-        end();
-      }
-    };
-    addEventListener("keydown", f);
-    return () => removeEventListener("keydown", f);
-  }, [value, end]);
+  const value = useGame((s) => s.cinematic);
   if (!value) return null;
   const [, title, subtitle] = value.split("|||");
   return (
@@ -668,6 +657,10 @@ export default function App({touch=false,portrait=false}:{touch?:boolean;portrai
     quickCv = useGame((s) => s.quickCv),
     mapOpen = useGame((s) => s.mapOpen),
     skillsOpen = useGame((s) => s.skillsOpen);
+  useEffect(()=>cinematicInput(
+    ()=>!!useGame.getState().cinematic && useGame.getState().started,
+    ()=>useGame.getState().endCinematic()
+  ),[])
   const quality="AUTO"
   useEffect(()=>touch?touchMusic():desktopMusic(),[touch])
   const manual=useGame(g=>g.pause)
@@ -725,7 +718,7 @@ export default function App({touch=false,portrait=false}:{touch?:boolean;portrai
       <KeyboardControls map={controls}>
         <main className="game">
           <Canvas onCreated={({gl})=>{gl.domElement.addEventListener("webglcontextlost",()=>{useGame.setState({started:false});location.replace("?cv=1")},{once:true})}} frameloop={paused?"never":"always"} fallback={<a className="cv-safe" href="?cv=1">{tr("VIEW QUICK CV")}</a>}
-            shadows={!touch && effective !== "LOW"}
+            shadows={!touch && effective !== "LOW" ? "percentage" : false}
             camera={{ position: [9, 10, 13], fov: 48 }}
             dpr={touch?density:dpr as [number, number]}
             gl={{

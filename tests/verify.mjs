@@ -6,7 +6,7 @@ import * as three from 'three'
 const loadModule=createRequire(import.meta.url)
 // The test bundle uses CommonJS, but Three.js is moving to ESM-only.
 const load=id=>id==='three'?three:loadModule(id)
-const result=await build({stdin:{contents:'export * from "./src/store";export * from "./src/challenges";export * from "./src/Ocean";export * from "./src/coast";export * from "./src/swim";export * from "./src/drive";export * from "./src/Music";export * from "./src/habitat"',resolveDir:process.cwd()},bundle:true,external:['react','three'],write:false,platform:'node',format:'cjs'})
+const result=await build({stdin:{contents:'export * from "./src/cinematicInput";export * from "./src/store";export * from "./src/challenges";export * from "./src/Ocean";export * from "./src/coast";export * from "./src/swim";export * from "./src/drive";export * from "./src/Music";export * from "./src/habitat"',resolveDir:process.cwd()},bundle:true,external:['react','three'],write:false,platform:'node',format:'cjs'})
 const data=new Map()
 globalThis.localStorage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)}
 globalThis.window={setTimeout:()=>0}
@@ -273,3 +273,36 @@ for(const fail of ['get','set']){
 Object.defineProperty(globalThis,'localStorage',{configurable:true,writable:true,value:prevStorage})
 data.clear();saved.forEach((v,k)=>data.set(k,v))
 console.log('RC11: malformed, legacy and future saves, blocked storage and quota errors OK')
+
+// Route the skip key exclusively to the intro, including OS auto-repeat.
+{
+ const listeners=new Map()
+ const previous=globalThis.window
+ globalThis.window={
+  addEventListener:(type,fn,capture)=>{if(type==="keydown")assert.equal(capture,true);listeners.set(type,fn)},
+  removeEventListener:(type,fn)=>{if(listeners.get(type)===fn)listeners.delete(type)}
+ }
+ try{
+  let intro=true,skips=0
+  const stop=restore().cinematicInput(()=>intro,()=>{intro=false;skips++})
+  const press=(code='Space',repeat=false)=>{
+   let blocked=false,prevented=false
+   listeners.get('keydown')({code,repeat,preventDefault(){prevented=true},stopImmediatePropagation(){blocked=true}})
+   assert.equal(prevented,blocked)
+   return blocked
+  }
+  assert.equal(press('KeyW'),false)
+  assert.equal(press(),true)
+  assert.equal(press('Space',true),true)
+  assert.equal(skips,1)
+  listeners.get('keyup')({code:'Space'})
+  assert.equal(press(),false)
+  intro=true
+  assert.equal(press(),true)
+  listeners.get('blur')()
+  assert.equal(press(),false)
+  stop()
+  assert.equal(listeners.size,0)
+  console.log('RC15: skip, held Space, fresh jump and blur OK')
+ }finally{globalThis.window=previous}
+}

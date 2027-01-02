@@ -1,4 +1,4 @@
-# Felipe’s Archipelago · v1.0.0-rc.14
+# Felipe’s Archipelago · v1.0.0-rc.15
 
 Usa Node 22.12 o posterior. Extrae el ZIP en una carpeta nueva. Desde la carpeta donde está package.json ejecuta:
 
