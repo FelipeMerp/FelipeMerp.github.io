@@ -271,6 +271,35 @@ for(const fail of ['get','set']){
  assert.equal(m.useGame.getState().zone,'university')
 }
 Object.defineProperty(globalThis,'localStorage',{configurable:true,writable:true,value:prevStorage})
+{
+ const future=JSON.stringify({version:99,padding:'z'.repeat(20000)})
+ data.set(key,future)
+ restore().useGame.getState().unlock('FIRST SPARK')
+ assert.equal(data.get(key),future)
+ data.delete(key)
+ const a=restore().useGame.getState(),b=restore().useGame.getState()
+ a.unlock('FIRST SPARK')
+ const first=data.get(key)
+ assert.ok(first)
+ b.unlock('SKILL: WEB')
+ assert.equal(data.get(key),first)
+ let alerts=0,reloads=0
+ globalThis.window.alert=()=>alerts++
+ globalThis.document={documentElement:{lang:'es'}}
+ globalThis.location={reload:()=>reloads++}
+ const remove=prevStorage.removeItem
+ prevStorage.removeItem=()=>{throw Error('blocked')}
+ a.resetProgress()
+ assert.equal(alerts,1)
+ assert.equal(reloads,0)
+ assert.equal(data.get(key),first)
+ prevStorage.removeItem=remove
+ a.resetProgress()
+ assert.equal(reloads,1)
+ assert.ok(!data.has(key))
+ delete globalThis.location
+ delete globalThis.document
+}
 data.clear();saved.forEach((v,k)=>data.set(k,v))
 console.log('malformed, legacy and future saves, blocked storage and quota errors OK')
 

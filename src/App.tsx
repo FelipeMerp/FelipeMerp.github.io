@@ -11,15 +11,15 @@ import {Awards} from "./Awards"
 import {tr,useLanguage} from "./Language"
 import {Language} from "./Language"
 const models=[
- ["Free Rigged Sans UnderTale & Deltarune","https://skfb.ly/oK9Dt","JackTheOhio"],
- ["Sbfbbr - Krusty Krab","https://skfb.ly/oZXRU","SMF Features Developed From Cheryl Hill"],
- ["Chum Bucket","https://skfb.ly/6ZPWO","Hacuub"],
- ["Statue of the Muse Thalia","https://skfb.ly/oNJFE","Samuel F. Angrick-Johanns (Oneironauticus)"],
- ["The Undertaker - Creature Model","https://skfb.ly/oL9Cx","RainOnTheMoon"],
- ["Trident","https://skfb.ly/6Tsyy","Akshat"],
- ["Spongebob Boatmobile | #SketchfabWeeklyChallenge","https://skfb.ly/ovYHw","TheoClarke"],
- ["Crashed UFO","https://skfb.ly/oY8XU","horizon man"],
- ["{Minecraft} Fallen Dead Skeleton","https://skfb.ly/osvYB","ContinuedOak"],["Stylized Tree","https://skfb.ly/opZM8","yonimantz"],["Fortnite plane","https://skfb.ly/6SYOP","pafart_"],["London Phone Booth","https://skfb.ly/6WUEz","stovepipe"],["Streetlamp","https://skfb.ly/oQFFG","Austin Beaver"],["Laboon","https://skfb.ly/pwVQO","Cyrone™"],["Rigged Car Mustang 1965 With Engine 3d model","https://skfb.ly/pDprw","Godspeed"],["Earth 3d model","https://skfb.ly/opN7p","Aditya Voxel"]]
+ ["Free Rigged Sans UnderTale & Deltarune","https://sketchfab.com/3d-models/free-rigged-sans-undertale-deltarune-67420b2bdd634c25b1bbfec2fcf049b7","JackTheOhio"],
+ ["Sbfbbr - Krusty Krab","https://sketchfab.com/3d-models/sbfbbr-krusty-krab-3d5afebed0054a8aaa8a60200d44d1d1","SMF Features Developed From Cheryl Hill"],
+ ["Chum Bucket","https://sketchfab.com/3d-models/chum-bucket-1ce916879fc44f8d8cd6b07aaaf0724b","Hacuub"],
+ ["Statue of the Muse Thalia","https://sketchfab.com/3d-models/statue-of-the-muse-thalia-ad93cfbdac2e4b83b860c065aecc2606","Samuel F. Angrick-Johanns (Oneironauticus)"],
+ ["The Undertaker - Creature Model","https://sketchfab.com/3d-models/the-undertaker-creature-model-ec54b32c227e431d82d27310ed562411","RainOnTheMoon"],
+ ["Trident","https://sketchfab.com/3d-models/trident-603aa96860c148ba996f3937cd7463ec","Akshat"],
+ ["Spongebob Boatmobile | #SketchfabWeeklyChallenge","https://sketchfab.com/3d-models/spongebob-boatmobile-sketchfabweeklychallenge-abdca2ced413486b9c943111621d6f39","TheoClarke"],
+ ["Crashed UFO","https://sketchfab.com/3d-models/crashed-ufo-091359b05ab4450a8d2de9744d5af00f","horizon man"],
+ ["{Minecraft} Fallen Dead Skeleton","https://sketchfab.com/3d-models/minecraft-fallen-dead-skeleton-c4104742c04441be92404cd396261fa4","ContinuedOak"],["Stylized Tree","https://sketchfab.com/3d-models/stylized-tree-6d1aeea748f147789004bc03e1930d32","yonimantz"],["Fortnite plane","https://sketchfab.com/3d-models/fortnite-plane-cc1274df0f0845df8da7af3fe3053f57","pafart_"],["London Phone Booth","https://sketchfab.com/3d-models/london-phone-booth-b9033372814b421a8fb225990c8f2226","stovepipe"],["Streetlamp","https://sketchfab.com/3d-models/streetlamp-d8abc7a6610d4044b9a0447e947b8df5","Austin Beaver"],["Laboon","https://sketchfab.com/3d-models/laboon-3b2a15e8b2554944a503012059e36694","Cyrone™"],["Rigged Car Mustang 1965 With Engine 3d model","https://sketchfab.com/3d-models/rigged-car-mustang-1965-with-engine-3d-model-c2d4f0a6170d43f4a5a8303373ebb81a","Godspeed"],["Earth 3d model","https://sketchfab.com/3d-models/earth-3d-model-172364f04c2a439c8c3c85e85575c97b","Aditya Voxel"]]
 import { Challenges } from "./ChallengePanel";
 import {
   Component,
@@ -224,7 +224,7 @@ function MapPanel() {
         <button className="close" aria-label={tr("Close")} onClick={close}>
           ×
         </button>
-        <div className="eyebrow">{tr("WORLD MAP / v1.0.0 · FAST TRAVEL")}</div>
+        <div className="eyebrow">{tr("WORLD MAP / v1.0.1 · FAST TRAVEL")}</div>
         <h2>{tr("Career Island")}</h2>
         <div className="timeline-map">
           {items.map(([z, icon, title, sub, ok], i) => (
@@ -372,7 +372,7 @@ function HUD() {
     <>
       <header className={"hud " + (!active ? "hud-idle" : "")}>
         <div className="brand">{tr("Felipe's")}<span>{tr(" Archipelago")}</span>
-          <small>{tr("v1.0.0")}</small>
+          <small>{tr("v1.0.1")}</small>
         </div>
         <div className="hud-actions">
           {touchMode()&&<FullScreen/>}
@@ -706,7 +706,8 @@ export default function App({touch=false,portrait=false}:{touch?:boolean;portrai
     window.addEventListener('resize',resize)
     return ()=>window.removeEventListener('resize',resize)
   },[touch])
-  const effective = touch ? "MEDIUM" : quality === "AUTO" ? autoQuality() : quality;
+  const constrained=touch&&((navigator.hardwareConcurrency||8)<=4||((navigator as Navigator & {deviceMemory?:number}).deviceMemory??8)<=3)
+  const effective = constrained ? "LOW" : touch ? "MEDIUM" : quality === "AUTO" ? autoQuality() : quality;
   const dpr =
     effective === "LOW"
       ? [0.7, 1]
@@ -720,7 +721,7 @@ export default function App({touch=false,portrait=false}:{touch?:boolean;portrai
           <Canvas onCreated={({gl})=>{gl.domElement.addEventListener("webglcontextlost",()=>{useGame.setState({started:false});location.replace("?cv=1")},{once:true})}} frameloop={paused?"never":"always"} fallback={<a className="cv-safe" href="?cv=1">{tr("VIEW QUICK CV")}</a>}
             shadows={!touch && effective !== "LOW" ? "percentage" : false}
             camera={{ position: [9, 10, 13], fov: 48 }}
-            dpr={touch?density:dpr as [number, number]}
+            dpr={touch?(constrained?Math.min(1.25,density):density):dpr as [number, number]}
             gl={{
               antialias: effective !== "LOW",
               powerPreference: "high-performance",

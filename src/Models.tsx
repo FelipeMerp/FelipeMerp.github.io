@@ -9,22 +9,17 @@ import {useGame} from './store'
 import {useFrame} from '@react-three/fiber'
 import {useEffect,useState} from 'react'
 let indices:Promise<Map<number,Uint32Array>>|undefined
-function distantTrees(){
- return indices??=fetch('/tree-lod.bin').then(async response=>{
-   if(!response.ok)throw Error('Missing tree LOD')
-   const data=new Uint32Array(await response.arrayBuffer()),out=new Map<number,Uint32Array>()
-   for(let p=0;p<data.length;){
-     const key=data[p++],size=data[p++]
-     if(size>data.length-p)throw Error('Invalid tree LOD')
-     out.set(key,data.subarray(p,p+size));p+=size
-   }
-   return out
- }).catch(()=>new Map<number,Uint32Array>())
+import {readTree} from './treeIndex'
+function distantTrees(scene:T.Object3D){
+ const limits=new Map<number,number>()
+ scene.traverse(o=>{if(o instanceof T.Mesh&&o.geometry.index)limits.set(o.geometry.index.count,o.geometry.attributes.position.count)})
+ return indices??=fetch('/tree-lod.bin',{signal:AbortSignal.timeout(12000)})
+   .then(response=>readTree(response,limits)).catch(()=>new Map<number,Uint32Array>())
 }
 export function Forest({trees}:{trees:number[][]}){
  const {scene}=useGLTF('/stylized_tree.glb')
  const [lod,setLod]=useState<Map<number,Uint32Array>>()
- useEffect(()=>{let active=true;distantTrees().then(v=>{if(active)setLod(v)});return()=>{active=false}},[])
+ useEffect(()=>{let active=true;distantTrees(scene).then(v=>{if(active)setLod(v)});return()=>{active=false}},[])
  const pool=useMemo(()=>{
    scene.updateMatrixWorld(true)
    const batches:{owned:boolean,mesh:T.InstancedMesh,local:T.Matrix4,far:boolean}[]=[]

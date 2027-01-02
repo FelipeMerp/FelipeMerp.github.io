@@ -36,3 +36,26 @@ export function readJSON(key:string,limit=16384):unknown{
  if(!raw||raw.length>limit)return null
  try{return JSON.parse(raw)}catch{return null}
 }
+
+// Read the persistent value even if a failed write was cached for this tab.
+export function persistent(key:string){
+ try{return localStorage.getItem(key)}catch{failed();return undefined}
+}
+export function clearProgress(keys:string[]){
+ const before=keys.map(persistent)
+ if(before.includes(undefined))return false
+ try{
+  for(const key of keys){
+   localStorage.removeItem(key)
+   if(localStorage.getItem(key)!==null)throw Error('Storage did not clear')
+  }
+  keys.forEach(key=>pending.delete(key))
+  return true
+ }catch{
+  keys.forEach((key,i)=>{
+   const value=before[i]
+   try{if(value!=null&&localStorage.getItem(key)===null)localStorage.setItem(key,value)}catch{failed()}
+  })
+  return false
+ }
+}

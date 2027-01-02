@@ -44,4 +44,6 @@ function MobileGame(){
 }
 const direct=new URLSearchParams(location.search).has('cv')
 const root=createRoot(document.getElementById("root")!)
-root.render(!play&&(mobile||direct)?<QuickCV mobile playable={mobile}/>:<Recovery><Suspense fallback={<div className="rc-start"><h1>Felipe’s Archipelago</h1><p>Felipe Mérida Palacios</p><a className="cv-safe" href="?cv=1">{tr("VIEW QUICK CV")}</a></div>}>{play?<MobileGame/>:<Game/>}</Suspense></Recovery>)
+if(window.self===window.top)root.render(!play&&(mobile||direct)?<QuickCV mobile playable={mobile}/>:<Recovery><Suspense fallback={<div className="rc-start"><h1>Felipe’s Archipelago</h1><p>Felipe Mérida Palacios</p><a className="cv-safe" href="?cv=1">{tr("VIEW QUICK CV")}</a></div>}>{play?<MobileGame/>:<Game/>}</Suspense></Recovery>)
+
+else root.render(<a href="/" target="_blank" rel="noopener noreferrer">Abrir en otra pestaña / Open in new tab</a>)

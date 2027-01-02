@@ -30,24 +30,28 @@ El progreso se guarda en el navegador. Si cambias de dispositivo, perfil o domin
 
 El proyecto usa React, TypeScript y Vite. La escena 3D está hecha con Three.js y React Three Fiber. Rapier se encarga de las físicas.
 
-Con Node.js 22.12 o posterior de la rama 22 y npm, ejecuta desde la raíz del repositorio
+Con Node.js 22.24.0 (ver [.nvmrc](.nvmrc)) y npm 10.9 o 11, ejecuta desde la raíz del repositorio
 
 ```sh
-npm ci
+npm ci --ignore-scripts
+npm audit signatures
 npm run dev
 ```
 
 Para ejecutar las pruebas y revisar la versión de producción en local
 
 ```sh
+node tests/policy.mjs
 npm test
 npm run build
 npm run preview
 ```
 
+Las pruebas locales de la versión 1.0.1 se hicieron con npm 11.21.3. En Actions se usa la versión de npm incluida con Node.js 22.24.0. Revisa las actualizaciones de Node.js junto con los flujos y el archivo `.nvmrc`.
+
 ## Publicación
 
-El flujo [Publicar en GitHub Pages](.github/workflows/deploy.yml) comprueba las dependencias, ejecuta las pruebas y publica el contenido de `dist/` al actualizar `main`.
+El flujo [Publicar en GitHub Pages](.github/workflows/deploy.yml) comprueba las dependencias, ejecuta las pruebas y publica el contenido de `dist/` al actualizar `main` si la compilación y el análisis de CodeQL finalizan correctamente.
 
 El dominio configurado es `https://felipemerp.github.io/`. Para publicar en otro dominio hay que ajustar el origen permitido en [vite.config.ts](vite.config.ts) y la comprobación correspondiente en [tests/security.mjs](tests/security.mjs).
 

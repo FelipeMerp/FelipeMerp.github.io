@@ -24,3 +24,11 @@ Usa un perfil de navegador aparte para probar una partida nueva sin borrar el pr
 | Guardado | Recargar la página en el mismo navegador y comprobar el progreso. Repetir con el almacenamiento bloqueado y revisar el aviso de sesión temporal. |
 
 Al comunicar un fallo, incluye la versión, el navegador, el dispositivo, la isla y los pasos para reproducirlo.
+
+## Regresión de seguridad
+
+- Guardar una partida en dos pestañas. Avanzar en una y luego en la otra. Comprobar que la pestaña desactualizada ofrece recargar y conserva el progreso más reciente.
+- Probar una partida de una versión posterior que supere los 16 KiB. Comprobar que jugar en la sesión temporal conserva los datos originales. Simular un fallo de borrado y comprobar que el reinicio avisa sin recargar.
+- Abrir el CV y el juego dentro de un marco en una página de prueba. Verificar que se ofrece abrir la web por separado o que el servidor bloquea el marco.
+- En la compilación de producción, comprobar la consola al entrar al juego, cambiar de isla, bucear y volver al CV. Revisar la carga de modelos, fuentes, texturas, audio y el proceso de generación del arrecife.
+- Probar un móvil con memoria limitada, la recuperación tras volver de segundo plano y el acceso al CV sin WebGL. Registrar dispositivo, navegador y versión si se observa un fallo.

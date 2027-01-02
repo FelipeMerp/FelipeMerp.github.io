@@ -1,4 +1,4 @@
-import {storage,readJSON} from './storage'
+import {storage,readJSON,persistent,clearProgress} from './storage'
 import type { Challenge } from "./challenges";
 import { create } from "zustand";
 
@@ -81,11 +81,47 @@ export function readZones(key:string):Zone[]{
 }
 const seen=()=>readZones(SEEN_KEY)
 const version=1
-const raw=readJSON(SAVE_KEY)
-const valid=raw!==null&&typeof raw==='object'&&!Array.isArray(raw)
-const record:Record<string,unknown>=valid?raw as Record<string,unknown>:{}
-// Older saves had no version. Keep unknown future saves intact until reset.
-const future=record.version!==undefined&&record.version!==version
+let snapshot=persistent(SAVE_KEY)
+function inspect(text:string|null|undefined){
+ if(text===undefined)return 'unavailable'
+ if(text===null)return 'empty'
+ if(text.length>16384)return 'oversized'
+ try{
+  const value=JSON.parse(text)
+  if(!value||typeof value!=='object'||Array.isArray(value))return 'corrupt'
+  if(value.version!==undefined&&value.version!==version)return 'incompatible'
+  return 'valid'
+ }catch{return 'corrupt'}
+}
+export const saveStatus=inspect(snapshot)
+const record=saveStatus==='valid'?JSON.parse(snapshot!):{}
+let conflict=false,resetting=false
+export function changedElsewhere(){
+ const current=persistent(SAVE_KEY)
+ if(current!==undefined&&current!==snapshot)conflict=true
+ return conflict
+}
+export function writable(){
+ return !resetting&&!changedElsewhere()&&['empty','valid'].includes(saveStatus)
+}
+function serial(action:()=>void){
+ const locks=typeof navigator!=='undefined'&&navigator.locks
+ if(locks)void locks.request(SAVE_KEY,action).catch(()=>window.dispatchEvent?.(new Event('progress-temporary')))
+ else action()
+}
+function reset(){
+ if(resetting)return
+ resetting=true
+ serial(()=>{
+  if(!changedElsewhere()&&clearProgress([SEEN_KEY,'archipelago-active-ms','archipelago-visited',SAVE_KEY])){
+   snapshot=null
+   location.reload()
+   return
+  }
+  resetting=false
+  window.alert?.(document.documentElement.lang==='es'?'No se pudo borrar la partida. Recarga la página y comprueba los permisos de almacenamiento.':'Reset failed. Reload the page and check storage permissions.')
+ })
+}
 function restore(data:Record<string,unknown>){
  const entries=data.unlocked
  const unlocked=Array.isArray(entries)?[...new Set(entries.filter((k):k is string=>typeof k==='string'&&milestones.includes(k)))]:[]
@@ -102,22 +138,17 @@ function restore(data:Record<string,unknown>){
  return {unlocked,zone,outfit,powerOn,drowned,careerStep,bristolStep,academyStep}
 }
 const persist = (get: any, extra: Persisted = {}) => {
-  try {
-    if(future){window.dispatchEvent?.(new Event("progress-temporary"));return}
-    const stored=storage.setItem(
-      SAVE_KEY,
-      JSON.stringify({
-        version,drowned:get().drowned,outfit:get().outfit,wearSuit:get().wearSuit, powerOn: get().powerOn,
-        zone: get().zone,
-        unlocked: get().unlocked,
-        careerStep: get().careerStep,
-        bristolStep: get().bristolStep,
-        academyStep: get().academyStep,
-        ...extra,
-      }),
-    );
-    if(stored)window.dispatchEvent?.(new Event("progress-saved"))
-  } catch {}
+  const g=get()
+  const next=JSON.stringify({version,drowned:g.drowned,outfit:g.outfit,wearSuit:g.wearSuit,
+    powerOn:g.powerOn,zone:g.zone,unlocked:g.unlocked,careerStep:g.careerStep,
+    bristolStep:g.bristolStep,academyStep:g.academyStep,...extra})
+  serial(()=>{
+    if(!writable()){window.dispatchEvent?.(new Event('progress-temporary'));return}
+    if(storage.setItem(SAVE_KEY,next)){
+      snapshot=next
+      window.dispatchEvent?.(new Event('progress-saved'))
+    }
+  })
 };
 const titles: Record<Zone, [string, string]> = {
   beginning: [
@@ -139,7 +170,7 @@ const cinema = (set: any, z: Zone, force = false) => {
   clearTimeout(cinemaTimer);
   const [t, sub] = titles[z];
   set({ cinematic: `${z}|||${t}|||${sub}` });
-  if (!seen().includes(z))
+  if (writable()&&!seen().includes(z))
     storage.setItem(SEEN_KEY, JSON.stringify([...seen(), z]));
   cinemaTimer = window.setTimeout(() => set({ cinematic: null }), 5000);
 };
@@ -151,7 +182,7 @@ export function hasOutfit(o:Outfit,s:Pick<GameState,"unlocked"|"drowned">){
   if(o==="Skeleton")return ownsSkeleton(s)
   return s.unlocked.includes(({Hero:"BRISTOL: Telephone box",Pirate:wreckAward,Alien:"ARCADE: UFO · Signal repair",Statue:statueAward})[o])
 }
-const initial=restore(future?{}:record)
+const initial=restore(record)
 const savedOutfit=initial.outfit
 export const useGame = create<GameState>((set, get) => ({
   returning:false,arrival:0,pet:null,driving:false,home:0,wearSuit:savedOutfit==="Hero"&&!!initial.unlocked?.includes("BRISTOL: Telephone box"),air:100,edge:"",
@@ -249,13 +280,7 @@ export const useGame = create<GameState>((set, get) => ({
     persist(get);
   },
 
-  resetProgress: () => {
-    storage.removeItem(SAVE_KEY);
-    storage.removeItem(SEEN_KEY);
-    storage.removeItem("archipelago-active-ms");storage.removeItem("archipelago-visited");
-
-    location.reload();
-  },
+  resetProgress: reset,
 }));
 
 export function sceneReady(zone:Zone){if(useGame.getState().zone===zone)cinema(useGame.setState,zone)}

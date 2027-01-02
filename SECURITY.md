@@ -25,12 +25,38 @@ Los retos se resuelven en el dispositivo. Sus respuestas y el progreso pueden in
 
 ## Comprobaciones locales
 
+Usa la versión de Node.js indicada en `.nvmrc` y ejecuta estos comandos desde la raíz del proyecto.
+
 ```sh
 node tests/security.mjs
-npm ci
+npm ci --ignore-scripts --no-audit
+npm audit signatures
+npm audit --audit-level=moderate
+npm audit --omit=dev --audit-level=moderate
+node tests/policy.mjs
 npm test
 npm run build
 node tests/security.mjs --dist
 ```
 
-Estas comprobaciones revisan el archivo de bloqueo de npm, los permisos de los flujos, las políticas HTML y los archivos de la compilación. La búsqueda de credenciales detecta patrones conocidos y tiene cobertura limitada. La configuración de la cuenta, las reglas de la rama y las cabeceras HTTP del alojamiento se revisan por separado.
+La instalación omite los scripts de los paquetes. La compilación se ejecuta después de comprobar firmas, integridad y avisos de npm. Los avisos de gravedad moderada o superior bloquean el despliegue. El flujo de Pages espera también a CodeQL y detiene la publicación si falta el informe o contiene hallazgos.
+
+El archivo `tests/resources.json` contiene las huellas SHA-256 de los recursos. Para sustituir un recurso, revisa su procedencia y contenido antes de actualizar la huella correspondiente. El PDF en inglés conserva sus credenciales de contenido C2PA. El análisis comprueba su estructura y la identidad del archivo, sin validar la cadena de confianza C2PA.
+
+## Configuración del repositorio
+
+1. En **Settings → Pages**, selecciona GitHub Actions y mantén HTTPS obligatorio. En **Environments → github-pages**, permite desplegar únicamente la rama `main`, sin etiquetas.
+2. En **Actions → General**, deja el token con lectura por defecto. Desactiva la opción que permite a Actions crear y aprobar solicitudes de cambios. Revisa cualquier cambio de permisos en los flujos antes de integrarlo.
+3. En **Advanced Security**, comprueba el grafo de dependencias, las alertas de Dependabot y malware, las actualizaciones de seguridad, Secret scanning y Push protection. Activa los informes privados si están disponibles. El repositorio utiliza la configuración avanzada de CodeQL.
+4. Abre una solicitud de cambios a `main`. Tras la primera ejecución, configura una regla activa para exigir solicitudes de cambios, las comprobaciones **Pruebas y compilación**, **dependencies** y **codeql**, y resultados de CodeQL. Selecciona los nombres que figuren en la solicitud. Bloquea borrados y envíos forzados. Si solo hay un responsable, exigir la aprobación de otra persona impediría integrar sus propios cambios.
+5. En **Actions → Compatibilidad → Run workflow**, selecciona `main`. El trabajo **history** revisa el historial disponible con patrones de credenciales. Se repite semanalmente. Revisa también las alertas de Secret scanning, incluidas las cerradas. Si se confirma una exposición, revoca o sustituye la credencial antes de limpiar el historial.
+
+La detección por patrones tiene cobertura limitada. No incluyas credenciales en el código ni en el contenido de los archivos públicos.
+
+## Alojamiento y aislamiento
+
+El juego rechaza el inicio dentro de un marco. La política HTML limita los recursos al propio sitio y permite direcciones de datos y objetos para recursos del motor 3D. La compilación de producción excluye scripts y estilos en línea en el HTML. WebAssembly se utiliza para las físicas.
+
+Para prohibir la incrustación desde la respuesta HTTP se necesita un servidor o proxy que permita definir cabeceras. [hosting/headers.conf](hosting/headers.conf) incluye un ejemplo para NGINX sobre HTTPS. GitHub Pages no aplica este archivo. Si se usa otro servidor, comprueba también la respuesta de error, los PDF y los modelos. Prueba los enlaces y las ventanas externas antes de activar políticas de aislamiento más restrictivas.
+
+Los proyectos publicados bajo distintas rutas de un mismo origen comparten almacenamiento. Evita alojar código ajeno en ese origen. Para separar el portfolio, usa un dominio o subdominio exclusivo, actualiza el origen permitido en Vite y las pruebas, y revisa los enlaces absolutos. El progreso del navegador permanece asociado al origen anterior.

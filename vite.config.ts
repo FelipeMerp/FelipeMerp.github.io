@@ -11,7 +11,7 @@ export default defineConfig(({mode,command})=>{
  return {html:{cspNonce:nonce},plugins:[react(),{
   name:'site-metadata',
   transformIndexHtml(html){
-   if(nonce)html=html.replace("script-src 'self'", "script-src 'self' 'nonce-"+nonce+"'")
+   if(nonce)html=html.replace("style-src 'self'", "style-src 'self' 'nonce-"+nonce+"'").replace("script-src 'self'", "script-src 'self' 'nonce-"+nonce+"'")
    return html.replaceAll('content="/og-image.png"',`content="${site}og-image.png"`).replace('</head>',`<link rel="canonical" href="${site}"/><meta property="og:url" content="${site}"/></head>`)
   },
   generateBundle(){

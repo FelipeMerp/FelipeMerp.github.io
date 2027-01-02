@@ -20,24 +20,29 @@ const build=workflow.split('  deploy:')[0]
 assert.doesNotMatch(build,/pages: write|id-token: write|contents: write/)
 assert.match(build,/persist-credentials: false/)
 for(const path of walk('.github/workflows')){
- for(const line of text(path).split('\n').filter(l=>l.includes('uses:')))
+ for(const line of text(path).split('\n').filter(l=>l.includes('uses:')&&!l.includes('uses: ./.github/workflows/security.yml')))
    assert.match(line,/uses: [\w./-]+@[0-9a-f]{40}(?:\s|$)/,path)
 }
 const scan=path=>{
- if(!/\.(?:[cm]?[jt]sx?|css|svg|html|json|ya?ml|md|txt)$/i.test(path))return
+ assert.doesNotMatch(path,/(?:^|\/)(?:\.env(?:\..+)?|id_rsa|id_ed25519)$|\.(?:key|pem|pfx|p12|jks|bak|zip)$/i)
+ if(/\.(?:glb|mp3|png|woff2?|bin|pdf)$/i.test(path))return
  const data=text(path)
  // Deliberately limited to high confidence token formats. Never print a match.
- assert.ok(!/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[a-zA-Z0-9_]{80,}|AKIA[A-Z0-9]{16}|npm_[a-zA-Z0-9]{36})\b/.test(data),'Check sensitive content in '+path)
+ assert.ok(!/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[a-zA-Z0-9_]{80,}|(?:AKIA|ASIA)[A-Z0-9]{16}|npm_[a-zA-Z0-9]{36}|sk_live_[A-Za-z0-9]{20,}|xox[baprs]-[A-Za-z0-9-]{20,})\b/.test(data),'Check sensitive content in '+path)
  if(path.startsWith('src/')&&path!=='src/storage.ts')assert.doesNotMatch(data,/\blocalStorage\b/,path)
 }
-for(const dir of ['src','public','.github','tests'])walk(dir).forEach(scan)
-for(const file of ['index.html','package.json','vite.config.ts'])scan(file)
+for(const dir of ['src','public','.github','tests','hosting'])walk(dir).forEach(scan)
+for(const file of readdirSync('.').filter(p=>lstatSync(p).isFile()))scan(file)
 function html(path){
  const s=text(path)
  const policy=s.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/i)?.[1]
  assert.ok(policy,path)
- for(const required of ["default-src 'self'","script-src 'self' 'wasm-unsafe-eval'","object-src 'none'","frame-src 'none'","base-uri 'none'","form-action 'none'"])
-   assert.ok(policy.split(';').map(d=>d.trim()).includes(required),path)
+ const base=["style-src 'self'","object-src 'none'","frame-src 'none'","base-uri 'none'","form-action 'none'"]
+ const expected=path.endsWith('404.html')?["default-src 'none'","script-src 'none'"]:
+ ["default-src 'self'","script-src 'self' 'wasm-unsafe-eval'","script-src-attr 'none'","img-src 'self' data: blob:","font-src 'self'","media-src 'self'","connect-src 'self' blob: data:","worker-src 'self' blob:"]
+ assert.deepEqual(policy.split(';').map(d=>d.trim()).sort(),base.concat(expected).sort(),path)
+ assert.doesNotMatch(s,/<style\b|\s(?:on\w+|style)\s*=/i)
+ assert.ok(s.includes('name="referrer" content="strict-origin-when-cross-origin"'))
  assert.doesNotMatch(s,/\bnonce=|<script\b(?![^>]*(?:src="\/|type="application\/ld\+json"))/i,path)
 }
 html('index.html');html('public/404.html')
@@ -45,6 +50,9 @@ if(process.argv.includes('--dist')){
  const output=walk('dist')
  for(const path of output){
   assert.doesNotMatch(path,/\/\.|\.(?:map|pem|key|tsx?|zip|log|bak|env|yml|yaml)$|package(-lock)?\.json$/i,path)
+  if(!path.startsWith('dist/assets/')&&!['dist/index.html','dist/robots.txt','dist/sitemap.xml'].includes(path))
+   assert.ok(walk('public').includes(path.replace(/^dist/,'public')),path)
+  if(path.startsWith('dist/assets/'))assert.match(path,/^dist\/assets\/[\w.-]+\.(?:js|css)$/)
   scan(path)
   if(path.endsWith('.html'))html(path)
  }
@@ -61,6 +69,6 @@ const checks=text('.github/workflows/compatibility.yml')
 assert.match(checks,/^  pull_request:$/m)
 assert.doesNotMatch(checks,/pull_request_target|: write|deploy-pages|upload-pages-artifact/)
 assert.match(checks,/persist-credentials: false/)
-for(const step of ['npm ci','npm test','npm run build','node tests/security.mjs --dist'])
+for(const step of ['npm ci --ignore-scripts --no-audit','npm test','npm run build','node tests/security.mjs --dist'])
  assert.ok(checks.includes('run: '+step+'\n'),step)
 assert.deepEqual(Object.keys(lock.packages).filter(p=>p.endsWith('/troika-three-text')),['node_modules/troika-three-text'],'Drei and App must use the same text renderer')

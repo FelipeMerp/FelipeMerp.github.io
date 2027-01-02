@@ -1,7 +1,7 @@
 import {storage,bounded,useSessionOnly} from './storage'
 import {useEffect,useRef,useState} from 'react'
 import {useLanguage,tr} from './Language'
-import {useGame,type Zone,readZones,SAVE_KEY,SEEN_KEY} from './store'
+import {useGame,type Zone,readZones,writable,changedElsewhere,SAVE_KEY,SEEN_KEY} from './store'
 import './journey.css'
 
 const stops:Partial<Record<Zone,[string,string[],string,string]>>={
@@ -57,13 +57,22 @@ export function elapsed(){
 export function visits(zone:Zone){
  try{
  const visited=new Set<Zone>([...readZones(SEEN_KEY),...readZones('archipelago-visited'),zone])
- storage.setItem('archipelago-visited',JSON.stringify([...visited]))
+ if(writable())storage.setItem('archipelago-visited',JSON.stringify([...visited]))
  return visited.size
  }catch{return 1}
 }
 export function Signals(){
  const limited=useSessionOnly()
- const [temporary,warn]=useState(false)
+ const [temporary,warn]=useState(()=>!writable())
+ const [stale,staleTab]=useState(changedElsewhere)
+ useEffect(()=>{
+  const check=()=>{if(changedElsewhere())staleTab(true)}
+  check()
+  window.addEventListener('storage',check)
+  window.addEventListener('pageshow',check)
+  window.addEventListener('progress-temporary',check)
+  return ()=>{window.removeEventListener('storage',check);window.removeEventListener('pageshow',check);window.removeEventListener('progress-temporary',check)}
+ },[])
  useEffect(()=>{const notify=()=>warn(true);window.addEventListener('progress-temporary',notify);return()=>window.removeEventListener('progress-temporary',notify)},[])
  const [save,set]=useState(0),[effect,flash]=useState({key:0,name:''})
  const es=useLanguage()==='es'
@@ -75,7 +84,7 @@ export function Signals(){
  if(!document.hidden&&!g.awardDetail&&!g.pause&&!g.settings&&!g.mapOpen&&!g.quickCv&&!g.skillsOpen&&!g.ending&&!g.cinematic)time+=Math.min(1200,now-last)
  last=now
  }
- const write=()=>{try{if(time!==stored&&storage.getItem(SAVE_KEY)){storage.setItem(clockKey,String(Math.floor(time)));stored=time}}catch{}}
+ const write=()=>{try{if(time!==stored&&writable()&&storage.getItem(SAVE_KEY)){storage.setItem(clockKey,String(Math.floor(time)));stored=time}}catch{}}
  const id=setInterval(()=>{tick();if(time-stored>=5000)write()},500)
  const off=useGame.subscribe((g,p)=>{
  if(g.zone!==p.zone)visits(g.zone)
@@ -88,7 +97,7 @@ export function Signals(){
  document.addEventListener('visibilitychange',write)
  return()=>{off();clearInterval(id);clearTimeout(timer);window.removeEventListener('progress-saved',saved);window.removeEventListener('pagehide',write);document.removeEventListener('visibilitychange',write)}
  },[])
- return <>{(limited||temporary)?<div className="saved-rc session-only" role="status">{es?'No se puede guardar el progreso. Puedes seguir jugando durante esta sesión.':'Progress cannot be saved. You can keep playing in this session.'}</div>:save>0&&<div className="saved-rc" role="status">✓ {es?'Guardado':'Saved'}</div>}
+ return <>{stale?<div className="saved-rc session-only" role="status">{es?'Otra pestaña cambió la partida. Guardado detenido.':'Another tab changed the save. Saving paused.'} <button onClick={()=>location.reload()}>{es?'Recargar partida':'Reload game'}</button></div>:(limited||temporary)?<div className="saved-rc session-only" role="status">{es?'No se puede guardar el progreso. Puedes seguir jugando durante esta sesión.':'Progress cannot be saved. You can keep playing in this session.'}</div>:save>0&&<div className="saved-rc" role="status">✓ {es?'Guardado':'Saved'}</div>}
  {effect.key>0&&<div key={effect.key} className={'veil '+effect.name} onAnimationEnd={()=>flash({key:0,name:''})}/>}</>
 }
 

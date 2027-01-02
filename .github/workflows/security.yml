@@ -2,8 +2,7 @@ name: Revisión de seguridad
 on:
   pull_request:
     branches: [main]
-  push:
-    branches: [main]
+  workflow_call:
   schedule:
     - cron: '30 5 * * 1'
   workflow_dispatch:
@@ -11,7 +10,7 @@ permissions: {}
 jobs:
   dependencies:
     if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
@@ -22,7 +21,7 @@ jobs:
         with:
           fail-on-severity: moderate
   codeql:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     permissions:
       contents: read
@@ -37,3 +36,22 @@ jobs:
           languages: javascript-typescript
           build-mode: none
       - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        id: scan
+        with:
+          wait-for-processing: true
+      - name: Comprobar resultados de CodeQL
+        env:
+          REPORTS: ${{ steps.scan.outputs.sarif-output }}
+        run: |
+          python3 - <<'PYTHON'
+          import json, os, pathlib
+          if not os.environ.get("REPORTS"):
+              raise SystemExit("Falta la ruta de resultados de CodeQL")
+          root = pathlib.Path(os.environ["REPORTS"])
+          reports = list(root.rglob("*.sarif"))
+          if not reports:
+              raise SystemExit("CodeQL no generó resultados")
+          runs = [r for f in reports for r in json.loads(f.read_text())["runs"]]
+          if not runs or any(r.get("results") != [] for r in runs):
+              raise SystemExit("Revisa los resultados de CodeQL en Security")
+          PYTHON
