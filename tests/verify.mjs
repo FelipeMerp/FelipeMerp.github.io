@@ -210,7 +210,7 @@ assert.equal(course(-12,.08).launches,0)
 assert.ok(course(-12,.35).launches<=1)
 console.log('Air steering, braking and short hops OK')
 
-// RC8: check the shipped registry, including the unlock keys from old saves.
+// check the shipped registry, including the unlock keys from old saves.
 const registry=await build({stdin:{contents:'export * from "./src/Awards";export {activities} from "./src/Arcade";export {tr} from "./src/Language"',resolveDir:process.cwd()},bundle:true,format:'cjs',platform:'node',write:false,packages:'external',loader:{'.css':'empty'}})
 function menu(search,stored,language){
  const mod={exports:{}}
@@ -229,9 +229,9 @@ assert.equal(new Set(milestones).size,55)
 assert.ok(!required.includes(mastery))
 for(const key of [...oceanKeys,...activities.map(([t])=>'ARCADE: '+t),...offices.map(t=>'CAREER: '+t.title),...lessons.map(t=>'TEACHING: '+t.title),...[...bristol,phone].map(t=>'BRISTOL: '+t.title)])assert.ok(required.includes(key),key)
 for (const lang of ['es','en']) assert.ok(readFileSync('public/Felipe-Merida-'+lang+'.pdf').subarray(0,5).toString()==='%PDF-')
-console.log('RC8: 55 unique milestones, legacy keys, four locale cases and PDF headers OK')
+console.log('55 unique milestones, legacy keys, four locale cases and PDF headers OK')
 
-// RC11. Simulate restricted browser policies and malformed local state.
+// Simulate restricted browser policies and malformed local state.
 const saved=new Map(data)
 const key='felipe-exe-challenges-v1'
 for(const raw of ['{','null','"x"','[]','{"unlocked":"ALL"}','x'.repeat(20000)]){
@@ -272,7 +272,7 @@ for(const fail of ['get','set']){
 }
 Object.defineProperty(globalThis,'localStorage',{configurable:true,writable:true,value:prevStorage})
 data.clear();saved.forEach((v,k)=>data.set(k,v))
-console.log('RC11: malformed, legacy and future saves, blocked storage and quota errors OK')
+console.log('malformed, legacy and future saves, blocked storage and quota errors OK')
 
 // Route the skip key exclusively to the intro, including OS auto-repeat.
 {
@@ -303,6 +303,6 @@ console.log('RC11: malformed, legacy and future saves, blocked storage and quota
   assert.equal(press(),false)
   stop()
   assert.equal(listeners.size,0)
-  console.log('RC15: skip, held Space, fresh jump and blur OK')
+  console.log('skip, held Space, fresh jump and blur OK')
  }finally{globalThis.window=previous}
 }

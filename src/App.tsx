@@ -559,7 +559,7 @@ function Settings() {
       </button>
       {open && (
         <div className="settings-pop">
-          <b>{tr("SETTINGS · RC")}</b><div className="settings-language">{tr("Language:")}<Language/></div>
+          <b>{tr("SETTINGS")}</b><div className="settings-language">{tr("Language:")}<Language/></div>
           <details className="credits"><summary>{tr("3D MODEL CREDITS")}</summary><p>{tr("Models adapted for scale, animation and performance.")}</p>{models.map(([name,url,author])=><p key={url}><a href={url} target="_blank" rel="noreferrer">{tr(name)}</a> — {tr(author)} · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">{tr("CC BY 4.0")}</a></p>)}</details>
           <label className="outfitPicker">{tr("OUTFIT")}
           <select value={outfit} aria-disabled={driving} onMouseDown={e=>{if(driving){e.preventDefault();warn(true)}}}

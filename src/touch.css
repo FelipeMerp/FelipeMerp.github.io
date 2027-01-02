@@ -87,7 +87,7 @@
 .touch-play .game .task input{user-select:text;-webkit-user-select:text}
 .touch-play .game .task header button{min-width:36px}
 
-/* RC14 · Keep HUD and dialogs inside the landscape safe area. */
+/* Keep HUD and dialogs inside the landscape safe area. */
 .touch-play .game{--award-top:clamp(64px,21dvh,108px);--award-width:min(310px,41vw)}
 .touch-play .game header.hud{right:calc(40px + var(--right))}
 .touch-play .game .hud-actions button,.touch-play .game .settings-button{height:35px;min-height:35px;padding:0 clamp(5px,1vw,9px);font-size:clamp(10px,1.55vw,12px);letter-spacing:0}
