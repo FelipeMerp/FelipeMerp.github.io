@@ -35,4 +35,8 @@ Al comunicar un fallo, incluye la versión, el navegador, el dispositivo, la isl
 
 ## Pruebas de navegador
 
-Tras compilar, ejecuta `node tests/browser.mjs` con Chrome instalado. En Linux se usa `/usr/bin/google-chrome`. Para otra instalación, define `CHROME_BIN` con la ruta del ejecutable. La prueba abre un servidor temporal en la interfaz local y comprueba el CV móvil en los dos idiomas, las respuestas de los PDF, la política de contenido del CV y la protección frente a marcos. Los flujos de compatibilidad y publicación ejecutan esta prueba. La sesión 3D y el rendimiento en dispositivos físicos requieren pruebas adicionales.
+Tras compilar, ejecuta `node tests/browser.mjs` con Chrome instalado. En Linux se usa `/usr/bin/google-chrome`. Para otra instalación, define `CHROME_BIN` con la ruta del ejecutable. La prueba abre un servidor temporal en la interfaz local y comprueba el CV móvil en los dos idiomas, las respuestas de los PDF, la política de contenido del CV y la protección frente a marcos. Los flujos de compatibilidad y publicación ejecutan esta prueba. El registro indica la versión del navegador. Se comprueba la huella SHA-256 del contenido servido en cada idioma y se verifica que los marcos de la portada y del CV solo ofrezcan un enlace externo.
+
+La prueba abre dos pestañas con el mismo almacenamiento. Cuando el juego indica WORLD READY en horizontal, la segunda pestaña escribe una partida de prueba con Web Locks. Al iniciar la partida en la primera pestaña, se comprueba que avisa del conflicto y conserva el registro nuevo. También recoge errores de JavaScript y violaciones de CSP durante el arranque 3D. El rendimiento en dispositivos físicos se revisa aparte.
+
+El control de políticas necesita Python 3 y ejecuta los casos de prueba de `tests/test_sarif.py`. Para probar únicamente el lector, ejecuta `python3 -B tests/test_sarif.py` en Linux o `python -B tests/test_sarif.py` en Windows.

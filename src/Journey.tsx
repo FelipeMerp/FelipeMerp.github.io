@@ -88,7 +88,7 @@ export function Signals(){
  document.addEventListener('visibilitychange',write)
  return()=>{off();clearInterval(id);clearTimeout(timer);window.removeEventListener('progress-saved',saved);window.removeEventListener('pagehide',write);document.removeEventListener('visibilitychange',write)}
  },[])
- return <>{stale?<div className="saved-rc session-only" role="status">{es?'Otra pestaña cambió la partida. Guardado detenido.':'Another tab changed the save. Saving paused.'} <button onClick={()=>location.reload()}>{es?'Recargar partida':'Reload game'}</button></div>:(limited||temporary)?<div className="saved-rc session-only" role="status">{es?'No se puede guardar el progreso. Puedes seguir jugando durante esta sesión.':'Progress cannot be saved. You can keep playing in this session.'}</div>:save>0&&<div className="saved-rc" role="status">✓ {es?'Guardado':'Saved'}</div>}
+ return <>{stale?<div className="saved-rc session-only" role="status">{es?'Otra pestaña cambió la partida. Guardado detenido.':'Another tab changed the save. Saving paused.'} <button onClick={()=>location.reload()}>{es?'Recargar partida':'Reload game'}</button></div>:(limited||temporary)?<div className="saved-rc session-only" role="status">{es?'Guardado suspendido. Puedes seguir jugando. Recarga para reintentar el acceso. El progreso temporal puede perderse al recargar.':'Saving paused. You can keep playing. Reload to retry access. Temporary progress may be lost on reload.'}</div>:save>0&&<div className="saved-rc" role="status">✓ {es?'Guardado':'Saved'}</div>}
  {effect.key>0&&<div key={effect.key} className={'veil '+effect.name} onAnimationEnd={()=>flash({key:0,name:''})}/>}</>
 }
 

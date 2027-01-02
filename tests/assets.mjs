@@ -7,9 +7,12 @@ import {createHash} from 'node:crypto'
 import {PDFDocument,PDFDict,PDFArray,PDFName,PDFStream} from 'pdf-lib'
 import {build} from 'esbuild'
 import {strict as assert} from 'node:assert'
+const warnings=JSON.parse(read('tests/gltf-warnings.json'))
 const manifest=JSON.parse(read('tests/resources.json'))
 const limits=new Map()
 const files=readdirSync('public',{recursive:true}).map(f=>'public/'+f.replaceAll('\\','/')).filter(f=>statSync(f).isFile())
+assert.deepEqual(Object.keys(warnings).sort(),files.filter(p=>p.endsWith('.glb')).sort())
+assert.ok(Object.values(warnings).every(n=>Number.isSafeInteger(n)&&n>=0))
 assert.deepEqual(files.sort(),Object.keys(manifest).sort())
 for(const path of files){
  const bytes=read(path)
@@ -35,6 +38,8 @@ for(const path of files){
   assert.ok(bytes.length<16*1024*1024&&bytes.toString('ascii',0,4)==='glTF')
   const report=await validateBytes(bytes,{maxIssues:0})
   assert.ok(!report.issues.truncated&&report.issues.numErrors===0,path+' '+JSON.stringify(report.issues.messages.filter(i=>i.severity===0).slice(0,2)))
+  console.log(path,'glTF warnings:',report.issues.numWarnings,'baseline:',warnings[path])
+  assert.ok(report.issues.numWarnings<=warnings[path],path+' revisa las advertencias glTF')
   const n=i=>bytes.readUInt32LE(i)
   assert.ok(n(4)===2&&n(8)===bytes.length&&n(16)===0x4e4f534a&&n(12)%4===0)
   const end=20+n(12)
