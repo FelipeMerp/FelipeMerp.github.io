@@ -26,6 +26,7 @@ jobs:
         with:
           node-version: '22.24.0'
           package-manager-cache: false
+      - run: node --version && npm --version
       - run: node tests/security.mjs
       - run: npm ci --ignore-scripts --no-audit
       - run: npm audit signatures
@@ -35,6 +36,7 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: node tests/security.mjs --dist
+      - run: node tests/browser.mjs
 
   history:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
@@ -45,4 +47,9 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22.24.0'
+          package-manager-cache: false
+      - run: node --version && npm --version
       - run: node tests/history.mjs

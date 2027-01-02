@@ -8,7 +8,7 @@ export default defineConfig(({mode,command})=>{
    throw new Error('VITE_SITE_URL must be https://felipemerp.github.io/')
  // The Vite React refresh preamble uses an inline module in development only.
  const nonce=command==='serve'?randomUUID():undefined
- return {html:{cspNonce:nonce},plugins:[react(),{
+ return {server:{host:'127.0.0.1'},preview:{host:'127.0.0.1'},html:{cspNonce:nonce},plugins:[react(),{
   name:'site-metadata',
   transformIndexHtml(html){
    if(nonce)html=html.replace("style-src 'self'", "style-src 'self' 'nonce-"+nonce+"'").replace("script-src 'self'", "script-src 'self' 'nonce-"+nonce+"'")

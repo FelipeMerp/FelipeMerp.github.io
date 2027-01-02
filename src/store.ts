@@ -79,7 +79,7 @@ export function readZones(key:string):Zone[]{
  const raw=readJSON(key,1024)
  return Array.isArray(raw)?zones.filter(z=>raw.includes(z)):[]
 }
-const seen=()=>readZones(SEEN_KEY)
+
 const version=1
 let snapshot=persistent(SAVE_KEY)
 function inspect(text:string|null|undefined){
@@ -95,32 +95,62 @@ function inspect(text:string|null|undefined){
 }
 export const saveStatus=inspect(snapshot)
 const record=saveStatus==='valid'?JSON.parse(snapshot!):{}
-let conflict=false,resetting=false
-export function changedElsewhere(){
+const legacyKeys=[SEEN_KEY,'archipelago-visited','archipelago-active-ms']
+const legacy=record.revision===undefined?legacyKeys.map(persistent):[]
+const cleanZones=(value:unknown)=>Array.isArray(value)?zones.filter(z=>value.includes(z)):[]
+function previousZones(index:number){
+ try{return cleanZones(JSON.parse(legacy[index]?.slice(0,1024)||'[]'))}catch{return []}
+}
+let watched=legacy.length?previousZones(0):cleanZones(record.watched)
+let visited=legacy.length?previousZones(1):cleanZones(record.visited)
+const priorTime=legacy.length?Number(legacy[2]):record.activeMs
+let activeMs=Number.isSafeInteger(priorTime)&&priorTime>=0?priorTime:0
+export const elapsed=()=>activeMs
+export const visitedZones=()=>[...new Set([...watched,...visited])]
+const seen=()=>watched
+let conflict=false,resetting=false,unreadable=legacy.includes(undefined)
+function checkSnapshot(){
  const current=persistent(SAVE_KEY)
- if(current!==undefined&&current!==snapshot)conflict=true
- return conflict
+ if(current===undefined){unreadable=true;return false}
+ if(current!==snapshot)conflict=true
+ for(let i=0;i<legacy.length;i++){
+  const value=persistent(legacyKeys[i])
+  if(value===undefined)unreadable=true
+  else if(value!==legacy[i])conflict=true
+ }
+ return !conflict&&!unreadable
 }
+export function changedElsewhere(){checkSnapshot();return conflict}
 export function writable(){
- return !resetting&&!changedElsewhere()&&['empty','valid'].includes(saveStatus)
+ return !resetting&&checkSnapshot()&&['empty','valid'].includes(saveStatus)
 }
-function serial(action:()=>void){
- const locks=typeof navigator!=='undefined'&&navigator.locks
- if(locks)void locks.request(SAVE_KEY,action).catch(()=>window.dispatchEvent?.(new Event('progress-temporary')))
- else action()
+const temporary=()=>window.dispatchEvent?.(new Event('progress-temporary'))
+function serial(action:()=>void,failed:()=>void=temporary){
+ try{
+  const locks=typeof navigator!=='undefined'&&navigator.locks
+  if(locks)void locks.request(SAVE_KEY,action).catch(failed)
+  else action()
+ }catch{failed()}
 }
 function reset(){
  if(resetting)return
  resetting=true
- serial(()=>{
-  if(!changedElsewhere()&&clearProgress([SEEN_KEY,'archipelago-active-ms','archipelago-visited',SAVE_KEY])){
-   snapshot=null
-   location.reload()
-   return
-  }
+ const failed=()=>{
   resetting=false
-  window.alert?.(document.documentElement.lang==='es'?'No se pudo borrar la partida. Recarga la página y comprueba los permisos de almacenamiento.':'Reset failed. Reload the page and check storage permissions.')
- })
+  window.alert?.(document.documentElement.lang==='es'?'No se pudo borrar la partida. Comprueba los permisos y vuelve a intentarlo.':'Could not clear progress. Check permissions and try again.')
+ }
+ serial(()=>{
+  if(!checkSnapshot())return failed()
+  // Keep the entire legacy state available until only the primary key remains.
+  if(legacy.some(v=>v!==null)&&['valid','empty'].includes(saveStatus)){
+   if(!commit(useGame.getState()))return failed()
+  }
+  if(!clearProgress(legacyKeys))return failed()
+  legacy.length=0
+  if(!checkSnapshot()||!clearProgress([SAVE_KEY]))return failed()
+  snapshot=null
+  location.reload()
+ },failed)
 }
 function restore(data:Record<string,unknown>){
  const entries=data.unlocked
@@ -137,19 +167,33 @@ function restore(data:Record<string,unknown>){
  const outfit=hasOutfit(requested,{unlocked,drowned})?requested:'Normal'
  return {unlocked,zone,outfit,powerOn,drowned,careerStep,bristolStep,academyStep}
 }
-const persist = (get: any, extra: Persisted = {}) => {
-  const g=get()
-  const next=JSON.stringify({version,drowned:g.drowned,outfit:g.outfit,wearSuit:g.wearSuit,
+function commit(g:GameState,extra:Persisted={}){
+ const revision=crypto.randomUUID?.()??Date.now().toString(36)+'-'+Math.random().toString(36)
+ const next=JSON.stringify({version,revision,watched,visited,activeMs,drowned:g.drowned,outfit:g.outfit,wearSuit:g.wearSuit,
     powerOn:g.powerOn,zone:g.zone,unlocked:g.unlocked,careerStep:g.careerStep,
     bristolStep:g.bristolStep,academyStep:g.academyStep,...extra})
-  serial(()=>{
-    if(!writable()){window.dispatchEvent?.(new Event('progress-temporary'));return}
-    if(storage.setItem(SAVE_KEY,next)){
-      snapshot=next
-      window.dispatchEvent?.(new Event('progress-saved'))
-    }
-  })
-};
+ if(!checkSnapshot()||!storage.setItem(SAVE_KEY,next))return false
+ snapshot=next
+ legacy.length=0
+ return true
+}
+function persist(get:()=>GameState,extra:Persisted={},notify=true){
+ serial(()=>{
+  if(!writable()||!commit(get(),extra)){temporary();return}
+  if(notify)window.dispatchEvent?.(new Event('progress-saved'))
+ })
+}
+export function visit(zone:Zone){
+ if(visited.includes(zone))return
+ visited=[...visited,zone]
+ persist(useGame.getState,{},false)
+}
+export function saveTime(time:number){
+ const value=Math.floor(time)
+ if(!Number.isSafeInteger(value)||value<=activeMs)return
+ activeMs=value
+ persist(useGame.getState,{},false)
+}
 const titles: Record<Zone, [string, string]> = {
   beginning: [
     "THE BEGINNING",
@@ -170,8 +214,7 @@ const cinema = (set: any, z: Zone, force = false) => {
   clearTimeout(cinemaTimer);
   const [t, sub] = titles[z];
   set({ cinematic: `${z}|||${t}|||${sub}` });
-  if (writable()&&!seen().includes(z))
-    storage.setItem(SEEN_KEY, JSON.stringify([...seen(), z]));
+  if(!watched.includes(z)){watched=[...watched,z];persist(useGame.getState,{},false)}
   cinemaTimer = window.setTimeout(() => set({ cinematic: null }), 5000);
 };
 export const skeletonAward="ARCADE: Lost sailor · Bone pairs"

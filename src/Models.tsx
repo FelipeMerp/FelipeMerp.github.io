@@ -13,8 +13,11 @@ import {readTree} from './treeIndex'
 function distantTrees(scene:T.Object3D){
  const limits=new Map<number,number>()
  scene.traverse(o=>{if(o instanceof T.Mesh&&o.geometry.index)limits.set(o.geometry.index.count,o.geometry.attributes.position.count)})
- return indices??=fetch('/tree-lod.bin',{signal:AbortSignal.timeout(12000)})
-   .then(response=>readTree(response,limits)).catch(()=>new Map<number,Uint32Array>())
+ if(indices)return indices
+ const controller=new AbortController()
+ const timer=setTimeout(()=>controller.abort(),12000)
+ return indices=Promise.resolve().then(()=>fetch('/tree-lod.bin',{signal:controller.signal}))
+   .then(response=>readTree(response,limits)).catch(()=>new Map<number,Uint32Array>()).finally(()=>clearTimeout(timer))
 }
 export function Forest({trees}:{trees:number[][]}){
  const {scene}=useGLTF('/stylized_tree.glb')

@@ -37,6 +37,7 @@ node tests/policy.mjs
 npm test
 npm run build
 node tests/security.mjs --dist
+node tests/browser.mjs
 ```
 
 La instalación omite los scripts de los paquetes. La compilación se ejecuta después de comprobar firmas, integridad y avisos de npm. Los avisos de gravedad moderada o superior bloquean el despliegue. El flujo de Pages espera también a CodeQL y detiene la publicación si falta el informe o contiene hallazgos.
@@ -60,3 +61,15 @@ El juego rechaza el inicio dentro de un marco. La política HTML limita los recu
 Para prohibir la incrustación desde la respuesta HTTP se necesita un servidor o proxy que permita definir cabeceras. [hosting/headers.conf](hosting/headers.conf) incluye un ejemplo para NGINX sobre HTTPS. GitHub Pages no aplica este archivo. Si se usa otro servidor, comprueba también la respuesta de error, los PDF y los modelos. Prueba los enlaces y las ventanas externas antes de activar políticas de aislamiento más restrictivas.
 
 Los proyectos publicados bajo distintas rutas de un mismo origen comparten almacenamiento. Evita alojar código ajeno en ese origen. Para separar el portfolio, usa un dominio o subdominio exclusivo, actualiza el origen permitido en Vite y las pruebas, y revisa los enlaces absolutos. El progreso del navegador permanece asociado al origen anterior.
+
+## Guardado y concurrencia
+
+El tiempo de juego, las visitas y las cinemáticas vistas se incorporan al registro de la partida al guardar. Las preferencias de audio e idioma siguen siendo independientes. Las claves antiguas dejan de usarse tras la migración y el reinicio elimina los restos antes de borrar el registro principal.
+
+Con Web Locks, las pestañas coordinan las escrituras y el reinicio bajo el mismo bloqueo. Si cambia la revisión, la pestaña desactualizada deja de guardar. Una lectura fallida también suspende las escrituras hasta recargar. Si el navegador rechaza el bloqueo de reinicio, se puede reintentar. En navegadores sin Web Locks, la comparación previa reduce los conflictos pero dos escrituras simultáneas aún podrían coincidir. Conviene jugar en una sola pestaña.
+
+## Revisión de cambios
+
+La regla de protección se dirige a la rama predeterminada. Selecciona GitHub Actions como origen de las tres comprobaciones obligatorias. Exige que la rama esté actualizada y revisa las excepciones de la lista de omisiones. Revisa por separado cualquier cambio en los flujos, las pruebas, el inventario de recursos, la configuración de Vite y npm y el archivo de bloqueo. Cuando haya varios mantenedores, asigna una segunda revisión para estos archivos.
+
+La validación de los recursos cubre todos los archivos de `public`. Los SVG se analizan como XML. Los modelos pasan por el validador de glTF y por controles de referencias, tamaños e índices. El adjunto C2PA autorizado tiene una huella independiente. Para renovar el PDF, revisa el adjunto y actualiza también la referencia de caché del CV.

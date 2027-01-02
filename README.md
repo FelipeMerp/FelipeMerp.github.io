@@ -47,7 +47,7 @@ npm run build
 npm run preview
 ```
 
-Las pruebas locales de la versión 1.0.1 se hicieron con npm 11.21.3. En Actions se usa la versión de npm incluida con Node.js 22.24.0. Revisa las actualizaciones de Node.js junto con los flujos y el archivo `.nvmrc`.
+Las pruebas locales de la versión 1.0.2 se hicieron con npm 11.21.3. En Actions se usa la versión de npm incluida con Node.js 22.24.0. Revisa las actualizaciones de Node.js junto con los flujos y el archivo `.nvmrc`.
 
 ## Publicación
 

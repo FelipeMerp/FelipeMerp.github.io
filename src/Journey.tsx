@@ -1,7 +1,7 @@
-import {storage,bounded,useSessionOnly} from './storage'
+import {useSessionOnly} from './storage'
 import {useEffect,useRef,useState} from 'react'
 import {useLanguage,tr} from './Language'
-import {useGame,type Zone,readZones,writable,changedElsewhere,SAVE_KEY,SEEN_KEY} from './store'
+import {useGame,type Zone,elapsed,visit,visitedZones,saveTime,writable,changedElsewhere} from './store'
 import './journey.css'
 
 const stops:Partial<Record<Zone,[string,string[],string,string]>>={
@@ -50,17 +50,8 @@ export function Pause(){
  </section></dialog>
 }
 
-export const clockKey='archipelago-active-ms'
-export function elapsed(){
- return bounded(clockKey,0,Number.MAX_SAFE_INTEGER)
-}
-export function visits(zone:Zone){
- try{
- const visited=new Set<Zone>([...readZones(SEEN_KEY),...readZones('archipelago-visited'),zone])
- if(writable())storage.setItem('archipelago-visited',JSON.stringify([...visited]))
- return visited.size
- }catch{return 1}
-}
+export {elapsed}
+export function visits(zone:Zone){return new Set([...visitedZones(),zone]).size}
 export function Signals(){
  const limited=useSessionOnly()
  const [temporary,warn]=useState(()=>!writable())
@@ -78,16 +69,16 @@ export function Signals(){
  const es=useLanguage()==='es'
  useEffect(()=>{
  let last=performance.now(),time=elapsed(),stored=time,timer=0
- visits(useGame.getState().zone)
+ visit(useGame.getState().zone)
  const tick=()=>{
  const g=useGame.getState(),now=performance.now()
  if(!document.hidden&&!g.awardDetail&&!g.pause&&!g.settings&&!g.mapOpen&&!g.quickCv&&!g.skillsOpen&&!g.ending&&!g.cinematic)time+=Math.min(1200,now-last)
  last=now
  }
- const write=()=>{try{if(time!==stored&&writable()&&storage.getItem(SAVE_KEY)){storage.setItem(clockKey,String(Math.floor(time)));stored=time}}catch{}}
+ const write=()=>{try{if(time!==stored){saveTime(time);stored=time}}catch{}}
  const id=setInterval(()=>{tick();if(time-stored>=5000)write()},500)
  const off=useGame.subscribe((g,p)=>{
- if(g.zone!==p.zone)visits(g.zone)
+ if(g.zone!==p.zone)visit(g.zone)
  if(g.ending!==p.ending||g.zone!==p.zone)write()
  if(g.zone!==p.zone||g.outfit!==p.outfit)flash(s=>({key:s.key+1,name:g.zone!==p.zone?'travel':'dress'}))
  })

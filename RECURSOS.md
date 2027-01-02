@@ -30,3 +30,7 @@ Los siguientes modelos se distribuyen bajo [Creative Commons Atribución 4.0](ht
 ## Otros recursos
 
 El repositorio incluye seis pistas en `public/music/` y tres modelos de viviendas submarinas (`pine.glb`, `moai.glb` y `patrick.glb`) sin licencia de redistribución documentada. La licencia de los modelos enumerados arriba no se extiende a estos archivos. Los derechos de los personajes y las marcas corresponden a sus respectivos titulares.
+
+## Ajustes de compatibilidad glTF
+
+En `earth.glb` se retiró una declaración de extensión sin uso. En `mustang.glb` se retiraron dos declaraciones redundantes de paso de datos en los canales de animación. Se mantienen los bloques binarios y las atribuciones originales.

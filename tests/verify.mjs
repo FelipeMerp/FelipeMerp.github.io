@@ -300,6 +300,60 @@ Object.defineProperty(globalThis,'localStorage',{configurable:true,writable:true
  delete globalThis.location
  delete globalThis.document
 }
+{
+ data.clear()
+ data.set('archipelago-active-ms','3200')
+ data.set('archipelago-visited','["beginning"]')
+ data.set('felipe-exe-cinematics-v099','["university"]')
+ const a=restore(),b=restore()
+ const locks=Object.getOwnPropertyDescriptor(navigator,'locks')
+ let denied=false,failures=0,reloads=0
+ Object.defineProperty(navigator,'locks',{configurable:true,value:{
+  request:async(name,fn)=>{await Promise.resolve();if(denied)throw Error('Lock unavailable');return fn()}
+ }})
+ const settle=()=>new Promise(resolve=>setImmediate(resolve))
+ globalThis.document={documentElement:{lang:'en'}}
+ globalThis.location={reload:()=>reloads++}
+ window.alert=()=>failures++
+ try{
+  a.visit('academy')
+  await settle()
+  const current=data.get(key),record=JSON.parse(current)
+  assert.equal(record.activeMs,3200)
+  assert.deepEqual(record.watched,['university'])
+  assert.deepEqual(record.visited,['beginning','academy'])
+  b.saveTime(9000)
+  await settle()
+  assert.equal(data.get(key),current)
+  assert.ok(b.changedElsewhere())
+  const other=restore(),read=prevStorage.getItem
+  prevStorage.getItem=()=>{throw Error('Read failed')}
+  other.useGame.getState().unlock('FIRST SPARK')
+  await settle()
+  prevStorage.getItem=read
+  assert.equal(data.get(key),current)
+  assert.equal(other.writable(),false)
+  denied=true
+  a.useGame.getState().resetProgress()
+  await settle()
+  assert.equal(failures,1)
+  assert.equal(data.get(key),current)
+  denied=false
+  a.saveTime(4000)
+  await settle()
+  assert.equal(JSON.parse(data.get(key)).activeMs,4000)
+  a.useGame.getState().resetProgress()
+  await settle()
+  assert.equal(reloads,1)
+  assert.equal(data.size,0)
+ }finally{
+  if(locks)Object.defineProperty(navigator,'locks',locks)
+  else delete navigator.locks
+  delete globalThis.location
+  delete globalThis.document
+ }
+ console.log('Async lock recovery, migration, stale tabs and persistent read failures OK')
+}
 data.clear();saved.forEach((v,k)=>data.set(k,v))
 console.log('malformed, legacy and future saves, blocked storage and quota errors OK')
 

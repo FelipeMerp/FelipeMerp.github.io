@@ -32,8 +32,9 @@ assert.ok(workflows['security.yml'].jobs.codeql.steps.some(s=>s.uses?.startsWith
 assert.ok(workflows['compatibility.yml'].on.schedule.length)
 for(const job of [pages.build,workflows['compatibility.yml'].jobs.compatibility]){
  assert.deepEqual(job.steps.filter(s=>s.run).map(s=>s.run),[
- 'node tests/security.mjs','npm ci --ignore-scripts --no-audit','npm audit signatures',
+ 'node --version && npm --version','node tests/security.mjs','npm ci --ignore-scripts --no-audit','npm audit signatures',
  'npm audit --audit-level=moderate','npm audit --omit=dev --audit-level=moderate',
- 'node tests/policy.mjs','npm test','npm run build','node tests/security.mjs --dist'])
+ 'node tests/policy.mjs','npm test','npm run build','node tests/security.mjs --dist','node tests/browser.mjs'])
 }
+assert.ok(workflows['compatibility.yml'].jobs.history.steps.some(s=>s.uses?.startsWith('actions/setup-node@')))
 console.log('Workflow checks passed')

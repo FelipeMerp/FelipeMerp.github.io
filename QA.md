@@ -32,3 +32,7 @@ Al comunicar un fallo, incluye la versión, el navegador, el dispositivo, la isl
 - Abrir el CV y el juego dentro de un marco en una página de prueba. Verificar que se ofrece abrir la web por separado o que el servidor bloquea el marco.
 - En la compilación de producción, comprobar la consola al entrar al juego, cambiar de isla, bucear y volver al CV. Revisar la carga de modelos, fuentes, texturas, audio y el proceso de generación del arrecife.
 - Probar un móvil con memoria limitada, la recuperación tras volver de segundo plano y el acceso al CV sin WebGL. Registrar dispositivo, navegador y versión si se observa un fallo.
+
+## Pruebas de navegador
+
+Tras compilar, ejecuta `node tests/browser.mjs` con Chrome instalado. En Linux se usa `/usr/bin/google-chrome`. Para otra instalación, define `CHROME_BIN` con la ruta del ejecutable. La prueba abre un servidor temporal en la interfaz local y comprueba el CV móvil en los dos idiomas, las respuestas de los PDF, la política de contenido del CV y la protección frente a marcos. Los flujos de compatibilidad y publicación ejecutan esta prueba. La sesión 3D y el rendimiento en dispositivos físicos requieren pruebas adicionales.
